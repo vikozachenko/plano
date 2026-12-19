@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
 import clsx from "clsx";
 import { useT } from "@/providers";
+import { useImageUrl } from "@/lib/images";
 
 export function Card({
   title, icon, action, children, className,
@@ -62,7 +63,8 @@ export function Modal({
   );
 }
 
-export function Avatar({ name, size = 36 }: { name?: string | null; size?: number }) {
+export function Avatar({ name, size = 36, src }: { name?: string | null; size?: number; src?: string | null }) {
+  const url = useImageUrl(src);
   const initial = (name || "?").trim().charAt(0).toUpperCase();
   return (
     <span
@@ -72,7 +74,9 @@ export function Avatar({ name, size = 36 }: { name?: string | null; size?: numbe
         background: "linear-gradient(135deg, var(--accent), var(--violet) 60%, var(--pink))",
       }}
     >
-      {initial}
+      {url
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={url} alt="" className="h-full w-full rounded-full object-cover" /> : initial}
       <i className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#35c46a]" />
     </span>
   );

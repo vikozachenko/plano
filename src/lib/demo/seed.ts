@@ -219,6 +219,14 @@ export function buildSeed(): Record<string, Row[]> {
     workout_exercises: [
       ["wo-0", "Розминка & розтяжка", 15], ["wo-0", "Спаринг / Відпрацювання ударів", 40], ["wo-0", "Загальна фізична підготовка (ЗФП)", 15], ["wo-0", "Заминка / Стретчинг", 5],
     ].map(([workout_id, name, duration_min], i) => ({ id: `we-${i}`, workout_id, name, duration_min, done: true, position: i })),
+    events: [
+      [0, "11:00", "12:00", "Рев'ю дизайну з командою", "event", "#52a2ff", false], [2, null, null, "Дедлайн: передача макетів", "deadline", "#ff7baf", true],
+      [5, "19:00", "21:00", "Вечеря з друзями", "personal", "#b885ff", false], [9, null, null, "Різдвяні канікули", "personal", "#4be3a0", true],
+      [14, "10:00", "11:00", "Співбесіда", "event", "#52a2ff", false], [30, null, null, "Дедлайн: звіт за рік", "deadline", "#ff7baf", true], [60, null, null, "Сесія", "deadline", "#ffa36b", true],
+    ].map(([off, from, to, title, category, color, all_day], i) => {
+      const d = iso(addDays(today, Number(off)));
+      return { id: `ev-${i}`, title, description: null, start_at: new Date(`${d}T${from ?? "00:00"}:00`).toISOString(), end_at: to ? new Date(`${d}T${to}:00`).toISOString() : null, all_day, category, color, location: null };
+    }),
     routines: [
       { id: "r-morning", title: "Ранкова", kind: "morning", emoji: "🌅", position: 0 },
       { id: "r-evening", title: "Вечірня", kind: "evening", emoji: "🌙", position: 1 },
@@ -242,7 +250,17 @@ export function buildSeed(): Record<string, Row[]> {
       lessons: "Краще планувати фокусні блоки до 12:00, робити короткі перерви між дзвінками",
       next_focus: "Тестування прототипів, запуск бета-версії планера", rating: 96,
     }],
-    notes: [{
+    notes: ([
+      { id: "nt-1", user_id: "demo", title: "💡 Концепт дизайну Plano v2.0", kind: "note", tags: ["дизайн", "ідеї"], pinned: true, emoji: null,
+        content: { html: "<h3>Основна концепція та візуальний стиль ✨</h3><div>Планер у стилі Apple Liquid Glass: м'які пастельні градієнти, напівпрозорі скляні картки та плавні форми.</div><div><input type=\"checkbox\" checked=\"\">&nbsp;Адаптивна сітка для десктопу та мобільної версії</div><div><input type=\"checkbox\" checked=\"\">&nbsp;Інтерактивний Check-in</div><div><input type=\"checkbox\">&nbsp;Темна тема з неоново-пастельним сяйвом</div>" },
+        created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+      { id: "nt-2", user_id: "demo", title: "🌿 Ідеї для бакет-ліста на 2026", kind: "note", tags: ["особисте"], pinned: true, emoji: null,
+        content: { html: "<ul><li>Політ на повітряній кулі в Каппадокії</li><li>Північне сяйво в Ісландії</li><li>Курс серфінгу</li></ul>" }, created_at: new Date().toISOString(), updated_at: new Date(Date.now() - 86400000 * 4).toISOString() },
+      { id: "nt-3", user_id: "demo", title: "🎨 Палітра кольорів та шрифти", kind: "note", tags: ["дизайн"], pinned: false, emoji: null,
+        content: { html: "Пастельний блакитний #E6F0FC, лавандовий #F1EBFC, Inter Display." }, created_at: new Date().toISOString(), updated_at: new Date(Date.now() - 86400000 * 1).toISOString() },
+      { id: "nt-4", user_id: "demo", title: "📚 Книжковий список на зиму", kind: "note", tags: ["особисте"], pinned: false, emoji: null,
+        content: { html: "Атомні звички, Дизайн речей на кожен день, Системне мислення…" }, created_at: new Date().toISOString(), updated_at: new Date(Date.now() - 86400000 * 5).toISOString() },
+    ] as Row[]).concat([{
       id: id(), user_id: "demo", title: "Мій план", kind: "plan",
       content: {
         checklist: [
@@ -256,7 +274,7 @@ export function buildSeed(): Record<string, Row[]> {
           { id: "l2", title: "Макети в Figma", url: "https://figma.com" },
         ],
       },
-    }],
+    }]),
     quotes: [],
     tasks: [
       ["Підготувати макети для передачі в розробку", "doing", 3, 0, "work", 0],

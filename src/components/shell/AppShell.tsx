@@ -91,7 +91,7 @@ function Header() {
       </button>
       <button className="icon-btn hidden sm:inline-flex" aria-label="Notifications"><Bell size={17} /></button>
       <Link href="/settings" aria-label={t("nav.settings")}>
-        <Avatar name={profile?.display_name} size={40} />
+        <Avatar src={profile?.avatar_url} name={profile?.display_name} size={40} />
       </Link>
     </header>
   );
@@ -115,7 +115,7 @@ function Sidebar() {
         })}
       </nav>
       <div className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-3">
-        <Avatar name={profile?.display_name} size={36} />
+        <Avatar src={profile?.avatar_url} name={profile?.display_name} size={36} />
         <span className="truncate font-medium">{profile?.display_name || "…"}</span>
       </div>
     </aside>

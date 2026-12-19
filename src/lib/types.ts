@@ -12,6 +12,12 @@ export type Profile = {
   week_starts_on: 0 | 1;
   avatar_url: string | null;
   timezone: string;
+  notify_tasks?: boolean;
+  notify_morning_checkin?: boolean;
+  notify_daily_summary?: boolean;
+  yearly_book_goal?: number;
+  weekly_learning_goal_hours?: number;
+  daily_workout_goal_min?: number;
 };
 
 export type DayEntry = {
@@ -196,4 +202,13 @@ export type WorkoutExercise = { id: string; workout_id: string; name: string; du
 export type Task = {
   id: string; title: string; notes: string | null; status: "todo" | "doing" | "done"; priority: number; category: string | null;
   due_date: string | null; project_id: string | null; position: number; done_at: string | null; created_at: string;
+};
+
+export type CalEvent = {
+  id: string; title: string; description: string | null; start_at: string; end_at: string | null; all_day: boolean;
+  category: "event" | "deadline" | "personal"; color: string | null; location: string | null;
+};
+export type NoteRow = {
+  id: string; title: string; emoji: string | null; content: { html?: string; images?: string[] } | null;
+  kind: "note" | "plan" | "journal"; tags: string[]; pinned: boolean; created_at: string; updated_at: string;
 };

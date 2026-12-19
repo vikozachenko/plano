@@ -2,10 +2,12 @@ import { NAV } from "@/components/shell/nav";
 import { ComingSoon } from "./ComingSoon";
 
 // Pre-builds one page per designed section; real screens replace these one by one.
+const DONE = ["/", "/plan", "/settings", "/habits", "/goals", "/projects", "/challenges", "/bucket", "/library", "/learning", "/workouts", "/tasks", "/analytics", "/calendar", "/notes"];
+
 export function generateStaticParams() {
-  return NAV.filter((n) => n.href !== "/" && n.href !== "/plan" && n.href !== "/settings" && n.href !== "/habits" && n.href !== "/goals" && n.href !== "/projects" && n.href !== "/challenges" && n.href !== "/bucket" && n.href !== "/library" && n.href !== "/learning" && n.href !== "/workouts" && n.href !== "/tasks" && n.href !== "/analytics").map((n) => ({
-    section: n.href.slice(1),
-  }));
+  const left = NAV.filter((n) => !DONE.includes(n.href)).map((n) => ({ section: n.href.slice(1) }));
+  // Next requires at least one param; every designed section is built now, so keep a placeholder.
+  return left.length ? left : [{ section: "soon" }];
 }
 
 export default async function Page({ params }: { params: Promise<{ section: string }> }) {

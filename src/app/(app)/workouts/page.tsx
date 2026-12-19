@@ -5,7 +5,7 @@ import { CheckCircle2, Dumbbell } from "lucide-react";
 import { endOfMonth, format, startOfMonth, subDays } from "date-fns";
 import { Area, AreaChart, Bar, BarChart, LabelList, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Card, Empty, Modal } from "@/components/ui";
-import { useT } from "@/providers";
+import { useAuth, useT } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
 import { unwrap, useLoad } from "@/lib/hooks";
 import { fromISO, iso, weekStartOf } from "@/lib/dates";
@@ -13,10 +13,11 @@ import type { Workout } from "@/lib/types";
 import { WorkoutForm } from "@/features/workouts/WorkoutForm";
 import { WORKOUT_TYPES, typeMeta } from "@/features/workouts/consts";
 
-const GOAL_MIN = 40;
 
 export default function WorkoutsPage() {
   const { t, df } = useT();
+  const { profile } = useAuth();
+  const GOAL_MIN = profile?.daily_workout_goal_min ?? 40;
   const [range, setRange] = useState<"all" | "week" | "month">("all");
   const [edit, setEdit] = useState<Workout | null>(null);
   const { data: all, loading } = useLoad(async () => unwrap(await supabase().from("workouts").select("*").order("date", { ascending: false })) as Workout[], [], [] as Workout[]);

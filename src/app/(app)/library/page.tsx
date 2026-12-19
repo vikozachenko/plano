@@ -17,16 +17,15 @@ import { BookForm } from "@/features/library/BookForm";
 const TABS = ["want", "reading", "finished"] as const;
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-function lsGet(k: string, d: number) { try { const v = localStorage.getItem(k); return v ? Number(v) : d; } catch { return d; } }
 
 export default function LibraryPage() {
   const { t, df } = useT();
-  const { user } = useAuth();
+  const { user, profile, updateProfile } = useAuth();
   const { bump } = useUi();
   const [tab, setTab] = useState<(typeof TABS)[number]>("reading");
   const [view, setView] = useState<"list" | "shelf">("list");
   const [form, setForm] = useState<{ open: boolean; book: Book | null }>({ open: false, book: null });
-  const [yearGoal, setYearGoal] = useState(() => lsGet("plano.bookGoal", 36));
+  const yearGoal = profile?.yearly_book_goal ?? 36;
   const [add, setAdd] = useState<Record<string, string>>({});
 
   const { data, loading } = useLoad(async () => {
@@ -64,7 +63,7 @@ export default function LibraryPage() {
   }
   function changeGoal() {
     const v = Number(prompt(t("library.goalPrompt"), String(yearGoal)));
-    if (v > 0) { setYearGoal(v); try { localStorage.setItem("plano.bookGoal", String(v)); } catch {} }
+    if (v > 0) updateProfile({ yearly_book_goal: v });
   }
 
   const rows: Book[][] = [];
