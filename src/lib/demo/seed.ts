@@ -129,6 +129,31 @@ export function buildSeed(): Record<string, Row[]> {
       { id: "vi-2", board_id: "vb-1", type: "text", image_url: null, text: "Подорожі ✨", style: {}, x: 40, y: 20, width: 26, height: 12, rotation: 2, z_index: 2 },
       { id: "vi-3", board_id: "vb-1", type: "text", image_url: null, text: "Just start", style: {}, x: 68, y: 66, width: 24, height: 12, rotation: 4, z_index: 3 },
     ],
+    projects: [
+      { id: "p-1", title: "Дизайн онлайн-планера Plano", description: "Розробка інтерфейсу веб-застосунку для онлайн-планера: головна сторінка, календар, проєкти та check-in модулі в Apple Liquid Glass стилі.", emoji: "🎨", cover_url: null, color: "#b885ff", category: "Дизайн", status: "active", start_date: null, deadline: `${today.getFullYear()}-12-25`, position: 0, created_at: "2026-01-01" },
+      { id: "p-2", title: "Запуск маркетингової кампанії", description: null, emoji: "📣", cover_url: null, color: "#ff7baf", category: "Маркетинг", status: "active", start_date: null, deadline: `${today.getFullYear() + 1}-01-12`, position: 1, created_at: "2026-01-02" },
+      { id: "p-3", title: "Курс UI/UX Design Pro", description: null, emoji: "📚", cover_url: null, color: "#4be3e3", category: "Навчання", status: "active", start_date: null, deadline: `${today.getFullYear() + 1}-01-20`, position: 2, created_at: "2026-01-03" },
+      { id: "p-4", title: "Ребрендинг веб-сайту", description: null, emoji: "🌐", cover_url: null, color: "#52a2ff", category: "Дизайн", status: "idea", start_date: null, deadline: `${today.getFullYear() + 1}-02-05`, position: 3, created_at: "2026-01-04" },
+    ],
+    project_tasks: [
+      ["p-1", "Створити UI-кіт та кольорову палітру", true], ["p-1", "Розробити головну сторінку (Dashboard)", true], ["p-1", "Прототипувати модуль Check-in", true],
+      ["p-1", "Деталізувати екран «Проєкти»", false], ["p-1", "Підготувати екрани для темної теми", false], ["p-1", "Передати макети в розробку", false],
+      ["p-2", "Написати контент-план", true], ["p-2", "Налаштувати рекламний кабінет", false], ["p-2", "Запустити перші креативи", false],
+      ["p-3", "Модуль 1–6", true], ["p-3", "Фінальний проєкт", false],
+    ].map(([project_id, title, done], i) => ({ id: `pt-${i}`, project_id, title, done, due_date: null, position: i })),
+    links: [
+      { id: "l-1", entity_type: "project", entity_id: "p-1", title: "Figma: Plano UI", url: "https://figma.com" },
+    ],
+    challenges: [
+      { id: "c-1", title: "30 днів без цукру", description: "Жодного доданого цукру протягом місяця.", emoji: "🚫", image_url: null, start_date: iso(subDays(today, 21)), duration_days: 30, target_value: null, unit: null, status: "active", created_at: "2026-01-01" },
+      { id: "c-2", title: "30 днів ранкової йоги", description: "Щоранку о 07:15 виконувати 20–30 хвилин йоги для енергії, гнучкості та спокою.", emoji: "🧘", image_url: null, start_date: iso(subDays(today, 17)), duration_days: 30, target_value: 25, unit: "хв", status: "active", created_at: "2026-01-02" },
+      { id: "c-3", title: "30 днів читання (20 ст/день)", description: null, emoji: "📚", image_url: null, start_date: iso(subDays(today, 26)), duration_days: 30, target_value: 20, unit: "стор.", status: "active", created_at: "2026-01-03" },
+    ],
+    challenge_logs: [
+      ...Array.from({ length: 18 }, (_, i) => ({ id: `cl-a${i}`, challenge_id: "c-2", date: iso(subDays(today, 17 - i)), done: i !== 5 && i !== 11, value: 25 })),
+      ...Array.from({ length: 22 }, (_, i) => ({ id: `cl-b${i}`, challenge_id: "c-1", date: iso(subDays(today, 21 - i)), done: i % 7 !== 3, value: null })),
+      ...Array.from({ length: 25 }, (_, i) => ({ id: `cl-c${i}`, challenge_id: "c-3", date: iso(subDays(today, 26 - i)), done: i % 6 !== 4, value: 20 })),
+    ],
     routines: [
       { id: "r-morning", title: "Ранкова", kind: "morning", emoji: "🌅", position: 0 },
       { id: "r-evening", title: "Вечірня", kind: "evening", emoji: "🌙", position: 1 },

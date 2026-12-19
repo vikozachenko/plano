@@ -3,7 +3,7 @@ import { ComingSoon } from "./ComingSoon";
 
 // Pre-builds one page per designed section; real screens replace these one by one.
 export function generateStaticParams() {
-  return NAV.filter((n) => n.href !== "/" && n.href !== "/plan" && n.href !== "/settings" && n.href !== "/habits" && n.href !== "/goals").map((n) => ({
+  return NAV.filter((n) => n.href !== "/" && n.href !== "/plan" && n.href !== "/settings" && n.href !== "/habits" && n.href !== "/goals" && n.href !== "/projects" && n.href !== "/challenges").map((n) => ({
     section: n.href.slice(1),
   }));
 }

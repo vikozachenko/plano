@@ -143,3 +143,18 @@ export type VisionItem = {
   image_url: string | null; text: string | null; style: Record<string, unknown>;
   x: number; y: number; width: number; height: number; rotation: number; z_index: number;
 };
+
+export type Project = {
+  id: string; title: string; description: string | null; emoji: string | null; cover_url: string | null;
+  color: string | null; category: string | null; status: "idea" | "active" | "paused" | "done" | "archived";
+  start_date: string | null; deadline: string | null; position: number;
+};
+export type ProjectTask = { id: string; project_id: string; title: string; done: boolean; due_date: string | null; position: number };
+export type LinkRow = { id: string; entity_type: string; entity_id: string | null; title: string; url: string };
+
+export type Challenge = {
+  id: string; title: string; description: string | null; emoji: string | null; image_url: string | null;
+  start_date: string; duration_days: number; target_value: number | null; unit: string | null;
+  status: "planned" | "active" | "done" | "failed";
+};
+export type ChallengeLog = { id: string; challenge_id: string; date: string; done: boolean; value: number | null };
