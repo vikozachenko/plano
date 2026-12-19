@@ -483,6 +483,14 @@ const uk = {
   "settings.wipeType": "Напиши DELETE, щоб підтвердити:",
   "settings.wipeNote": "Сам обліковий запис залишається; його можна повністю видалити в панелі Supabase (Authentication → Users).",
 
+  "gcal.noClient": "Підключення ще не налаштоване: потрібен Google Client ID.",
+  "gcal.sync": "Синхронізувати",
+  "gcal.disconnect": "Відключити",
+  "gcal.last": "Остання синхронізація",
+  "gcal.done": "Готово: нових {a}, оновлено {u}, видалено {r}, відправлено в Google {p}.",
+  "gcal.cancelled": "Вікно Google закрито.",
+  "gcal.error": "Помилка",
+
   "soon.title": "Цей розділ вже в плані",
   "soon.text": "Ми будуємо Plano по етапах. Цей екран з'явиться в одному з наступних оновлень.",
 } as const;
@@ -971,6 +979,14 @@ const en: Record<Key, string> = {
   "settings.wipeConfirm": "All your data (habits, goals, notes, projects…) will be permanently deleted. Continue?",
   "settings.wipeType": "Type DELETE to confirm:",
   "settings.wipeNote": "The account itself stays; you can remove it completely in the Supabase dashboard (Authentication → Users).",
+
+  "gcal.noClient": "Not configured yet: a Google Client ID is required.",
+  "gcal.sync": "Sync now",
+  "gcal.disconnect": "Disconnect",
+  "gcal.last": "Last sync",
+  "gcal.done": "Done: {a} new, {u} updated, {r} removed, {p} sent to Google.",
+  "gcal.cancelled": "Google window was closed.",
+  "gcal.error": "Error",
 
   "soon.title": "This section is on the way",
   "soon.text": "Plano is built in stages. This screen will arrive in one of the next updates.",

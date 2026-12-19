@@ -12,6 +12,8 @@ import { iso } from "@/lib/dates";
 import { typeMeta } from "@/features/workouts/consts";
 import type { CalEvent, Project, Task, Workout } from "@/lib/types";
 import { EventForm } from "@/features/calendar/EventForm";
+import { GoogleSync } from "@/features/calendar/GoogleSync";
+import { googleConfigured } from "@/lib/google";
 
 type Mark = { kind: "event" | "deadline" | "personal" | "task" | "project" | "workout"; title: string; color: string; time?: string; event?: CalEvent };
 const KIND_COLOR = { deadline: "#ff7baf", personal: "#b885ff", task: "#4be3e3", project: "#ffa36b", workout: "#8bd17c", event: "#52a2ff" } as const;
@@ -124,7 +126,7 @@ export default function CalendarPage() {
             ))}
           </ul>
         )}
-        <p className="mt-4 text-xs text-muted">{t("calendar.googleSoon")}</p>
+        {googleConfigured ? <div className="mt-4"><GoogleSync compact /></div> : <p className="mt-4 text-xs text-muted">{t("calendar.googleSoon")}</p>}
       </Card>
       <EventForm open={form.open} event={form.event} date={sel} onClose={() => setForm({ open: false, event: null })} />
     </div>

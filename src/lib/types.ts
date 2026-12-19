@@ -207,6 +207,7 @@ export type Task = {
 export type CalEvent = {
   id: string; title: string; description: string | null; start_at: string; end_at: string | null; all_day: boolean;
   category: "event" | "deadline" | "personal"; color: string | null; location: string | null;
+  google_event_id?: string | null; source?: "local" | "google";
 };
 export type NoteRow = {
   id: string; title: string; emoji: string | null; content: { html?: string; images?: string[] } | null;

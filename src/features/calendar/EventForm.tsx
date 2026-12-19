@@ -9,6 +9,7 @@ import { useAuth, useT, useUi } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
 import { ACCENTS } from "@/lib/colors";
 import type { CalEvent } from "@/lib/types";
+import { createGoogle, deleteGoogle, getToken, googleConfigured, isConnected, patchGoogle } from "@/lib/google";
 
 export function EventForm({ open, onClose, event, date }: { open: boolean; onClose: () => void; event: CalEvent | null; date: string }) {
   const { t } = useT(); const { user } = useAuth(); const { bump } = useUi();
@@ -31,11 +32,27 @@ export function EventForm({ open, onClose, event, date }: { open: boolean; onClo
     const end = allDay ? null : new Date(`${d}T${to}:00`);
     const row = { title: title.trim(), description: desc.trim() || null, start_at: start.toISOString(), end_at: end ? end.toISOString() : null, all_day: allDay, category: cat, color, location: loc.trim() || null };
     const sb = supabase();
-    const res = event ? await sb.from("events").update(row).eq("id", event.id) : await sb.from("events").insert({ ...row, user_id: user.id });
+    const gOn = googleConfigured && isConnected();
+    if (gOn) { try { await getToken(); } catch { /* offline from Google: still save locally */ } }
+    const res = event ? await sb.from("events").update(row).eq("id", event.id) : await sb.from("events").insert({ ...row, user_id: user.id }).select("id").maybeSingle();
     if (res.error) return setErr(res.error.message);
+    if (gOn) {
+      try {
+        if (event?.google_event_id) await patchGoogle(event.google_event_id, row);
+        else {
+          const id = event?.id ?? (res.data as { id?: string } | null)?.id;
+          const gid = await createGoogle(row);
+          if (id) await sb.from("events").update({ google_event_id: gid }).eq("id", id);
+        }
+      } catch (e) { bump(); return setErr(`Google: ${e instanceof Error ? e.message : e}`); }
+    }
     bump(); onClose();
   }
-  async function remove() { if (!event || !confirm(t("habits.confirmDelete"))) return; await supabase().from("events").delete().eq("id", event.id); bump(); onClose(); }
+  async function remove() {
+    if (!event || !confirm(t("habits.confirmDelete"))) return;
+    if (event.google_event_id && googleConfigured && isConnected()) { try { await deleteGoogle(event.google_event_id); } catch (e) { return setErr(`Google: ${e instanceof Error ? e.message : e}`); } }
+    await supabase().from("events").delete().eq("id", event.id); bump(); onClose();
+  }
   return (
     <Modal open={open} onClose={onClose} title={event ? t("calendar.editEvent") : t("calendar.newEvent")} width="max-w-md">
       <div className="space-y-3.5">

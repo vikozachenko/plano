@@ -8,6 +8,8 @@ import { useAuth, useT, useTheme } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
 import { uploadImage } from "@/lib/images";
 import { ACCENTS } from "@/lib/colors";
+import { GoogleSync } from "@/features/calendar/GoogleSync";
+import { googleConfigured } from "@/lib/google";
 
 const USER_TABLES = [
   "day_entries", "day_blocks", "day_priorities", "habits", "habit_logs", "routines", "routine_steps", "routine_logs", "weekly_reviews", "notes", "tasks",
@@ -155,9 +157,9 @@ export default function SettingsPage() {
               <div className="segmented"><button data-on={(profile?.week_starts_on ?? 1) === 1} onClick={() => updateProfile({ week_starts_on: 1 })}>{t("settings.monday")}</button><button data-on={profile?.week_starts_on === 0} onClick={() => updateProfile({ week_starts_on: 0 })}>{t("settings.sunday")}</button></div>
             </Row>
             <div className="rounded-2xl border border-line bg-white/50 p-4">
-              <div className="flex items-center gap-2 font-semibold">Google Calendar <span className="chip !px-2.5 !py-0.5 text-xs">{t("settings.soon")}</span></div>
+              <div className="flex items-center gap-2 font-semibold">Google Calendar {!googleConfigured && <span className="chip !px-2.5 !py-0.5 text-xs">{t("settings.soon")}</span>}</div>
               <p className="mt-1 text-sm text-muted">{t("settings.googleText")}</p>
-              <button className="btn mt-3 text-sm" disabled>{t("settings.connect")}</button>
+              <div className="mt-3"><GoogleSync /></div>
             </div>
           </div>
         </Card>
