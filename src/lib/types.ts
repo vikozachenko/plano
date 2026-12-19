@@ -158,3 +158,32 @@ export type Challenge = {
   status: "planned" | "active" | "done" | "failed";
 };
 export type ChallengeLog = { id: string; challenge_id: string; date: string; done: boolean; value: number | null };
+
+export type BucketCategory = { id: string; name: string; emoji: string | null; color: string | null; position: number };
+export type BucketStatus = "wanted" | "dream" | "planned" | "saving" | "buy_now" | "in_progress" | "done";
+export type BucketItem = {
+  id: string; category_id: string | null; kind: "bucket" | "wish"; title: string; description: string | null;
+  image_url: string | null; status: BucketStatus; priority: number; price: number | null; currency: string | null;
+  url: string | null; target_date: string | null; done_at: string | null; created_at: string;
+};
+
+export type Book = {
+  id: string; title: string; author: string | null; cover_url: string | null; status: "want" | "reading" | "finished" | "dropped";
+  format: "paper" | "ebook" | "audio" | null; rating: number | null; pages: number | null; current_page: number;
+  started_on: string | null; target_finish_on: string | null; finished_on: string | null; genre: string | null;
+  spine_color: string | null; summary: string | null; created_at: string;
+};
+export type ReadingLog = { id: string; book_id: string; date: string; pages: number | null; minutes: number | null };
+
+export type LearningTopic = {
+  id: string; title: string; description: string | null; emoji: string | null; cover_url: string | null; color: string | null;
+  status: "planned" | "learning" | "paused" | "done"; goal_hours: number | null; progress: number;
+};
+export type LearningSession = {
+  id: string; topic_id: string; date: string; minutes: number; what: string | null;
+  category: "course" | "practice" | "book" | "video" | "other" | null; created_at?: string;
+};
+export type LearningResource = {
+  id: string; topic_id: string; type: "link" | "course" | "book" | "video" | "article"; title: string; url: string | null;
+  status: "todo" | "doing" | "done"; progress: number;
+};
