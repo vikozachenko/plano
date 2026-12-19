@@ -212,6 +212,13 @@ export function buildSeed(): Record<string, Row[]> {
       ["lt-1", "course", "Типографіка в інтерфейсах (Projector)", "todo", 0], ["lt-1", "article", "Design Systems in 2026: Best Practices", "todo", 0],
       ["lt-2", "course", "British Council Grammar B2", "doing", 45],
     ].map(([topic_id, type, title, status, progress], i) => ({ id: `lr-${i}`, topic_id, type, title, url: null, status, progress })),
+    workouts: [
+      [0, "taekwondo", 75, 520, 145], [2, "strength", 55, 410, 130], [3, "stretch", 35, 180, 98], [5, "cardio", 45, 480, 152],
+      [7, "taekwondo", 80, 560, 148], [9, "strength", 50, 380, 125], [12, "cardio", 40, 400, 150], [14, "stretch", 30, 150, 95],
+    ].map(([ago, type, duration_min, calories, avg_heart_rate], i) => ({ id: `wo-${i}`, date: iso(subDays(today, Number(ago))), type, title: null, duration_min, calories, avg_heart_rate, status: "done", note: null })),
+    workout_exercises: [
+      ["wo-0", "Розминка & розтяжка", 15], ["wo-0", "Спаринг / Відпрацювання ударів", 40], ["wo-0", "Загальна фізична підготовка (ЗФП)", 15], ["wo-0", "Заминка / Стретчинг", 5],
+    ].map(([workout_id, name, duration_min], i) => ({ id: `we-${i}`, workout_id, name, duration_min, done: true, position: i })),
     routines: [
       { id: "r-morning", title: "Ранкова", kind: "morning", emoji: "🌅", position: 0 },
       { id: "r-evening", title: "Вечірня", kind: "evening", emoji: "🌙", position: 1 },
@@ -251,7 +258,20 @@ export function buildSeed(): Record<string, Row[]> {
       },
     }],
     quotes: [],
-    tasks: [],
+    tasks: [
+      ["Підготувати макети для передачі в розробку", "doing", 3, 0, "work", 0],
+      ["Написати контент-план на січень", "todo", 2, 1, "work", 0],
+      ["Записатися до стоматолога", "todo", 2, -1, "health", 0],
+      ["Дочитати розділ про системне мислення", "todo", 1, 2, "study", 0],
+      ["Замовити подарунки", "todo", 3, 3, "personal", 0],
+      ["Оновити резюме", "todo", 2, null, "work", 0],
+      ["Сплатити інтернет", "done", 2, -2, "personal", 1],
+      ["Рев'ю прототипу з командою", "done", 3, -1, "work", 0],
+    ].map(([title, status, priority, dueOff, category, ago], i) => ({
+      id: `tk-${i}`, title, notes: null, status, priority, category, project_id: i === 0 ? "p-1" : null,
+      due_date: dueOff == null ? null : iso(addDays(today, Number(dueOff))), position: i,
+      done_at: status === "done" ? subDays(today, Number(ago)).toISOString() : null, created_at: new Date(Date.now() - i * 3600_000).toISOString(),
+    })),
     focus_sessions: [],
   };
 }

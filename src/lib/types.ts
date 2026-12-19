@@ -187,3 +187,13 @@ export type LearningResource = {
   id: string; topic_id: string; type: "link" | "course" | "book" | "video" | "article"; title: string; url: string | null;
   status: "todo" | "doing" | "done"; progress: number;
 };
+
+export type Workout = {
+  id: string; date: string; type: string; title: string | null; duration_min: number | null; calories: number | null;
+  avg_heart_rate: number | null; status: "planned" | "done"; note: string | null;
+};
+export type WorkoutExercise = { id: string; workout_id: string; name: string; duration_min: number | null; done: boolean; position: number };
+export type Task = {
+  id: string; title: string; notes: string | null; status: "todo" | "doing" | "done"; priority: number; category: string | null;
+  due_date: string | null; project_id: string | null; position: number; done_at: string | null; created_at: string;
+};
