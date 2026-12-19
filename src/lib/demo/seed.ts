@@ -77,13 +77,13 @@ export function buildSeed(): Record<string, Row[]> {
   ] as const;
   const habits: Row[] = habitDefs.map(([title, emoji, target, unit, color], i) => ({
     id: `habit-${i}`, title, emoji, image_url: null, color, schedule_days: [1, 2, 3, 4, 5, 6, 7],
-    target_value: target, unit, start_date: iso(subDays(today, 60)), archived: false, position: i,
+    target_value: target, unit, start_date: iso(subDays(today, 400)), archived: false, position: i,
   }));
   const logs: Row[] = [];
-  for (let back = 1; back <= 13; back++) {
+  for (let back = 1; back <= 380; back++) {
     const d = iso(subDays(today, back));
     habits.forEach((h, i) => {
-      if ((back * 3 + i * 5) % 7 < 5) logs.push({ id: id(), habit_id: h.id, date: d, done: true, value: h.target_value });
+      if ((back * 3 + i * 5 + Math.floor(back / 9)) % 7 < 5 - (back > 200 ? 1 : 0)) logs.push({ id: id(), habit_id: h.id, date: d, done: true, value: i === 2 ? 12 + ((back * 7) % 14) : h.target_value });
     });
   }
   logs.push(
@@ -105,6 +105,23 @@ export function buildSeed(): Record<string, Row[]> {
     day_priorities: priorities,
     habits,
     habit_logs: logs,
+    routines: [
+      { id: "r-morning", title: "Ранкова", kind: "morning", emoji: "🌅", position: 0 },
+      { id: "r-evening", title: "Вечірня", kind: "evening", emoji: "🌙", position: 1 },
+    ],
+    routine_steps: [
+      { id: "rs-1", routine_id: "r-morning", habit_id: "habit-0", title: "Склянка води з лимоном 💧", step_time: "07:15:00", position: 0 },
+      { id: "rs-2", routine_id: "r-morning", habit_id: "habit-3", title: "Легка розминка & розтяжка 🧘", step_time: "07:25:00", position: 1 },
+      { id: "rs-3", routine_id: "r-morning", habit_id: null, title: "Контрастний душ 🚿", step_time: "07:55:00", position: 2 },
+      { id: "rs-4", routine_id: "r-morning", habit_id: null, title: "Сніданок та вітаміни ☕", step_time: "08:10:00", position: 3 },
+      { id: "rs-5", routine_id: "r-morning", habit_id: null, title: "Планування дня в Plano 📝", step_time: "08:35:00", position: 4 },
+      { id: "rs-6", routine_id: "r-evening", habit_id: "habit-2", title: "Читання перед сном 📚", step_time: "21:30:00", position: 0 },
+    ],
+    routine_logs: [
+      { id: "rl-1", step_id: "rs-1", date: t, done: true },
+      { id: "rl-2", step_id: "rs-2", date: t, done: true },
+      { id: "rl-3", step_id: "rs-3", date: t, done: true },
+    ],
     weekly_reviews: [{
       id: id(), user_id: "demo", week_start: iso(ws),
       wins: "Завершила головний дизайн Plano, провела 4 тренування, впровадила трекер звичок",

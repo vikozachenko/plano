@@ -51,6 +51,8 @@ export type DayPriority = {
 export type Habit = {
   id: string;
   title: string;
+  description?: string | null;
+  time_of_day?: string | null;
   emoji: string | null;
   image_url: string | null;
   color: string | null;
@@ -93,3 +95,23 @@ export type Note = {
 };
 
 export type Quote = { id: string; text: string; author: string | null };
+
+export type Routine = {
+  id: string;
+  title: string;
+  kind: "morning" | "evening" | "custom";
+  emoji: string | null;
+  position: number;
+};
+
+export type RoutineStep = {
+  id: string;
+  routine_id: string;
+  habit_id: string | null;
+  title: string;
+  step_time: string | null;
+  duration_min: number | null;
+  position: number;
+};
+
+export type RoutineLog = { id: string; step_id: string; date: string; done: boolean };
