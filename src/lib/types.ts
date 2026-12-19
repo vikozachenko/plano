@@ -115,3 +115,31 @@ export type RoutineStep = {
 };
 
 export type RoutineLog = { id: string; step_id: string; date: string; done: boolean };
+
+export type LifeArea = { id: string; name: string; emoji: string | null; color: string | null; position: number };
+
+export type Goal = {
+  id: string;
+  area_id: string | null;
+  year: number;
+  title: string;
+  description: string | null;
+  status: "planned" | "active" | "paused" | "done" | "dropped";
+  priority: number;
+  target_value: number | null;
+  current_value: number;
+  unit: string | null;
+  target_date: string | null;
+};
+
+export type Milestone = { id: string; goal_id: string; title: string; done: boolean; due_date: string | null; position: number };
+
+export type WheelSnapshot = { id: string; taken_on: string; note: string | null };
+export type WheelScore = { id: string; snapshot_id: string; area_id: string; score: number };
+
+export type VisionBoard = { id: string; year: number; title: string };
+export type VisionItem = {
+  id: string; board_id: string; type: "image" | "text" | "sticker";
+  image_url: string | null; text: string | null; style: Record<string, unknown>;
+  x: number; y: number; width: number; height: number; rotation: number; z_index: number;
+};

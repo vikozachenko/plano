@@ -105,6 +105,30 @@ export function buildSeed(): Record<string, Row[]> {
     day_priorities: priorities,
     habits,
     habit_logs: logs,
+    life_areas: [
+      ["Здоров'я", "🌿", "#4be3e3"], ["Кар'єра", "💼", "#52a2ff"], ["Фінанси", "💰", "#ff7baf"], ["Сім'я", "🏡", "#ffa36b"],
+      ["Друзі", "🫶", "#b885ff"], ["Розвиток", "🌍", "#52a2ff"], ["Відпочинок", "🧘", "#4be3e3"], ["Оточення", "🛋️", "#ff7baf"],
+    ].map(([name, emoji, color], i) => ({ id: `area-${i}`, name, emoji, color, position: i })),
+    goals: [
+      { id: "g-1", area_id: "area-1", year: today.getFullYear(), title: "Запустити онлайн-планер Plano UI", description: null, status: "active", priority: 1, target_value: null, current_value: 0, unit: null, target_date: `${today.getFullYear()}-12-31`, created_at: "2026-01-01" },
+      { id: "g-2", area_id: "area-0", year: today.getFullYear(), title: "Регулярні тренування 3 рази на тиждень & гнучкість", description: null, status: "active", priority: 2, target_value: 100, current_value: 38, unit: "занять йоги", target_date: `${today.getFullYear()}-12-31`, created_at: "2026-01-02" },
+      { id: "g-3", area_id: "area-2", year: today.getFullYear(), title: "Сформувати фінансову подушку", description: null, status: "active", priority: 2, target_value: null, current_value: 0, unit: null, target_date: `${today.getFullYear()}-12-31`, created_at: "2026-01-03" },
+    ],
+    goal_milestones: [
+      ["g-1", "Розробити дизайн-систему", true], ["g-1", "Створити MVP та провести бета-тест", true], ["g-1", "Запустити маркетингову кампанію", false], ["g-1", "5 000 перших активних користувачів", false],
+      ["g-3", "Закрити річні накопичення", true], ["g-3", "Відкрити інвест-рахунок", false],
+    ].map(([goal_id, title, done], i) => ({ id: `gm-${i}`, goal_id, title, done, due_date: null, position: i })),
+    wheel_snapshots: [{ id: "ws-2", taken_on: iso(subDays(today, 30)), note: null }, { id: "ws-1", taken_on: t, note: null }],
+    wheel_scores: [
+      ...[8, 7, 6, 8, 6, 7, 5, 7].map((score, i) => ({ id: `wsc-a${i}`, snapshot_id: "ws-1", area_id: `area-${i}`, score })),
+      ...[6, 6, 5, 7, 6, 5, 4, 6].map((score, i) => ({ id: `wsc-b${i}`, snapshot_id: "ws-2", area_id: `area-${i}`, score })),
+    ],
+    vision_boards: [{ id: "vb-1", year: today.getFullYear(), title: "Борд бажань" }],
+    vision_items: [
+      { id: "vi-1", board_id: "vb-1", type: "text", image_url: null, text: "Спокій, фокус та гармонія ☕", style: {}, x: 6, y: 58, width: 30, height: 12, rotation: -3, z_index: 1 },
+      { id: "vi-2", board_id: "vb-1", type: "text", image_url: null, text: "Подорожі ✨", style: {}, x: 40, y: 20, width: 26, height: 12, rotation: 2, z_index: 2 },
+      { id: "vi-3", board_id: "vb-1", type: "text", image_url: null, text: "Just start", style: {}, x: 68, y: 66, width: 24, height: 12, rotation: 4, z_index: 3 },
+    ],
     routines: [
       { id: "r-morning", title: "Ранкова", kind: "morning", emoji: "🌅", position: 0 },
       { id: "r-evening", title: "Вечірня", kind: "evening", emoji: "🌙", position: 1 },
