@@ -1,0 +1,133 @@
+import { addDays, subDays } from "date-fns";
+import { iso, weekStartOf } from "@/lib/dates";
+
+// Sample data for demo mode (NEXT_PUBLIC_DEMO=1). Never used with real Supabase.
+type Row = Record<string, unknown>;
+
+const BLUE = "#52a2ff";
+const VIOLET = "#b885ff";
+const PINK = "#ff7baf";
+const CYAN = "#4be3e3";
+
+export function buildSeed(): Record<string, Row[]> {
+  const today = new Date();
+  const t = iso(today);
+  const ws = weekStartOf(today, 1);
+  const day = (i: number) => iso(addDays(ws, i));
+  let n = 0;
+  const id = () => `demo-${++n}`;
+
+  const blocks: Row[] = [
+    ["08:30", "09:15", "Ранкова рутина & кава ☕", VIOLET, "personal", true],
+    ["10:00", "11:15", "Командний дзвінок (Daily UI) 👥", BLUE, "work", true],
+    ["11:30", "13:00", "Робота над дизайном планера 🎨", VIOLET, "work", true],
+    ["13:00", "14:00", "Обід & прогулянка 🌿", CYAN, "health", true],
+    ["14:30", "16:00", "Фокус-сесія: Plano UI 💻", BLUE, "work", false],
+    ["16:30", "17:30", "Спорт / розтяжка 🧘", CYAN, "health", false],
+    ["18:00", "19:15", "Вечірній чек-ін & планування", VIOLET, "personal", false],
+    ["20:00", "21:30", "Відпочинок / книга 📖", PINK, "personal", false],
+  ].map(([s, e, title, color, category, done]) => ({
+    id: id(), date: t, start_time: `${s}:00`, end_time: `${e}:00`, title, color, category, done,
+  }));
+
+  // a lighter schedule for the other days of this week
+  const weekTemplate: [number, string, string, string, string, string][] = [
+    [0, "09:00", "10:00", "Кава & Фокус", BLUE, "work"],
+    [0, "14:00", "15:30", "UI/UX Дизайн", VIOLET, "study"],
+    [0, "18:00", "19:00", "Спорт", CYAN, "health"],
+    [1, "09:30", "10:30", "Аналіз фідбеку", VIOLET, "work"],
+    [1, "11:00", "12:30", "Дизайн-сесія", VIOLET, "work"],
+    [1, "15:00", "16:30", "Рев'ю прототипу", BLUE, "work"],
+    [1, "19:00", "20:00", "Англійська", BLUE, "study"],
+    [2, "10:00", "11:00", "Стендап", BLUE, "work"],
+    [2, "11:30", "13:00", "Робота над Plano", BLUE, "work"],
+    [2, "16:00", "17:30", "Зустріч з клієнтом", CYAN, "work"],
+    [3, "09:00", "11:00", "Фокус: Концепт", BLUE, "work"],
+    [3, "13:00", "14:00", "Обід з колегою", BLUE, "personal"],
+    [3, "15:30", "17:00", "Тестування UI", BLUE, "work"],
+    [4, "10:00", "12:00", "Синк команди", BLUE, "work"],
+    [4, "13:30", "14:30", "Ретроспектива", BLUE, "work"],
+    [4, "17:00", "18:30", "Фіналізація тижня", VIOLET, "work"],
+    [5, "10:00", "11:00", "Прогулянка", CYAN, "health"],
+    [5, "14:00", "16:00", "Особистий час", PINK, "personal"],
+    [5, "16:00", "17:00", "Вечеря", VIOLET, "personal"],
+  ];
+  weekTemplate.forEach(([d, s, e, title, color, category]) => {
+    if (day(d) === t) return;
+    blocks.push({
+      id: id(), date: day(d), start_time: `${s}:00`, end_time: `${e}:00`, title, color, category,
+      done: day(d) < t,
+    });
+  });
+  blocks.push({ id: id(), date: day(6), start_time: "11:00:00", end_time: "13:00:00", title: "Йога & Релакс", color: VIOLET, category: "health", done: false });
+  blocks.push({ id: id(), date: day(6), start_time: "16:00:00", end_time: "17:00:00", title: "Огляд тижня 📝", color: VIOLET, category: "personal", done: false });
+
+  const priorities: Row[] = [
+    { id: id(), date: t, title: "Фіналізувати дизайн Головної", done: true, position: 0, due_time: "11:00:00", color: VIOLET },
+    { id: id(), date: t, title: "Підготувати презентацію для команди", done: false, position: 1, due_time: "15:30:00", color: PINK },
+    { id: id(), date: t, title: "Затвердити структуру планера", done: false, position: 2, due_time: "18:30:00", color: CYAN },
+  ];
+
+  const habitDefs = [
+    ["Вода", "💧", 2, "л", BLUE],
+    ["Прогулянка", "👟", 8000, "кроків", CYAN],
+    ["Читання", "📚", 20, "сторінок", PINK],
+    ["Медитація", "🧘", 10, "хв", VIOLET],
+    ["Англійська", "🇬🇧", 15, "хв", BLUE],
+  ] as const;
+  const habits: Row[] = habitDefs.map(([title, emoji, target, unit, color], i) => ({
+    id: `habit-${i}`, title, emoji, image_url: null, color, schedule_days: [1, 2, 3, 4, 5, 6, 7],
+    target_value: target, unit, start_date: iso(subDays(today, 60)), archived: false, position: i,
+  }));
+  const logs: Row[] = [];
+  for (let back = 1; back <= 13; back++) {
+    const d = iso(subDays(today, back));
+    habits.forEach((h, i) => {
+      if ((back * 3 + i * 5) % 7 < 5) logs.push({ id: id(), habit_id: h.id, date: d, done: true, value: h.target_value });
+    });
+  }
+  logs.push(
+    { id: id(), habit_id: "habit-0", date: t, done: true, value: 1.6 },
+    { id: id(), habit_id: "habit-1", date: t, done: true, value: 8200 },
+    { id: id(), habit_id: "habit-2", date: t, done: true, value: 20 },
+  );
+
+  return {
+    profiles: [{
+      id: "demo", display_name: "Віка", locale: "uk", theme: "light", accent_color: "#52a2ff",
+      week_starts_on: 1, avatar_url: null, timezone: "Europe/Kyiv",
+    }],
+    day_entries: [{
+      id: id(), user_id: "demo", date: t, bedtime: "23:30:00", wake_time: "07:30:00", sleep_hours: 8,
+      mood: 85, energy: 78, wellbeing: 92, day_rating: 80,
+    }],
+    day_blocks: blocks,
+    day_priorities: priorities,
+    habits,
+    habit_logs: logs,
+    weekly_reviews: [{
+      id: id(), user_id: "demo", week_start: iso(ws),
+      wins: "Завершила головний дизайн Plano, провела 4 тренування, впровадила трекер звичок",
+      lessons: "Краще планувати фокусні блоки до 12:00, робити короткі перерви між дзвінками",
+      next_focus: "Тестування прототипів, запуск бета-версії планера", rating: 96,
+    }],
+    notes: [{
+      id: id(), user_id: "demo", title: "Мій план", kind: "plan",
+      content: {
+        checklist: [
+          { id: "c1", text: "Здати UI-макети розробникам", done: true },
+          { id: "c2", text: "Підготувати презентацію концепту", done: true },
+          { id: "c3", text: "Оновити спринт у Jira / Документи", done: false },
+          { id: "c4", text: "Перевірити адаптивність дизайну", done: false },
+        ],
+        links: [
+          { id: "l1", title: "Специфікація Plano UI", url: "https://example.com/spec" },
+          { id: "l2", title: "Макети в Figma", url: "https://figma.com" },
+        ],
+      },
+    }],
+    quotes: [],
+    tasks: [],
+    focus_sessions: [],
+  };
+}
