@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase/client";
 import { unwrap } from "@/lib/hooks";
 import { iso } from "@/lib/dates";
 import type { Workout, WorkoutExercise } from "@/lib/types";
-import { WORKOUT_TYPES } from "./consts";
+import { useWorkoutTypes } from "./useWorkoutTypes";
 
 type Ex = { name: string; duration_min: string; done: boolean };
 
@@ -15,6 +15,7 @@ export function WorkoutForm({ workout, onDone }: { workout: Workout | null; onDo
   const { t } = useT();
   const { user } = useAuth();
   const { bump } = useUi();
+  const wt = useWorkoutTypes();
   const [type, setType] = useState("taekwondo");
   const [date, setDate] = useState(iso(new Date()));
   const [dur, setDur] = useState("60");
@@ -70,7 +71,7 @@ export function WorkoutForm({ workout, onDone }: { workout: Workout | null; onDo
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block text-sm text-muted">{t("workouts.type")}
           <select className="field mt-1" value={type} onChange={(e) => setType(e.target.value)}>
-            {WORKOUT_TYPES.map((x) => <option key={x.key} value={x.key}>{x.emoji} {t(`workouts.t.${x.key}`)}</option>)}
+            {(wt.active.some((x) => x.key === type) ? wt.active : [...wt.active, wt.find(type)]).map((x) => <option key={x.key} value={x.key}>{x.emoji} {x.name}</option>)}
           </select></label>
         <label className="block text-sm text-muted">{t("learning.date")}
           <input type="date" className="field mt-1" value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -94,6 +95,14 @@ export function WorkoutForm({ workout, onDone }: { workout: Workout | null; onDo
             </li>
           ))}
         </ul>
+        {wt.presets.filter((p) => p.type === type && !exs.some((e) => e.name === p.name)).length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-muted">{t("workouts.fromPresets")}</span>
+            {wt.presets.filter((p) => p.type === type && !exs.some((e) => e.name === p.name)).map((p) => (
+              <button key={p.id} className="chip !py-1 text-sm" onClick={() => setExs((a) => [...a, { name: p.name, duration_min: "", done: true }])}>+ {p.name}</button>
+            ))}
+          </div>
+        )}
         <div className="mt-2.5 flex gap-2">
           <input className="field !py-2" value={newEx} placeholder={t("workouts.addExercise")} onChange={(e) => setNewEx(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && newEx.trim()) { setExs((a) => [...a, { name: newEx.trim(), duration_min: "", done: true }]); setNewEx(""); } }} />

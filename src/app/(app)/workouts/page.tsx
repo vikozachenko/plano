@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Dumbbell } from "lucide-react";
+import { CheckCircle2, Dumbbell, Settings2 } from "lucide-react";
 import { endOfMonth, format, startOfMonth, subDays } from "date-fns";
 import { Area, AreaChart, Bar, BarChart, LabelList, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Card, Empty, Modal } from "@/components/ui";
@@ -11,7 +11,8 @@ import { unwrap, useLoad } from "@/lib/hooks";
 import { fromISO, iso, weekStartOf } from "@/lib/dates";
 import type { Workout } from "@/lib/types";
 import { WorkoutForm } from "@/features/workouts/WorkoutForm";
-import { WORKOUT_TYPES, typeMeta } from "@/features/workouts/consts";
+import { useWorkoutTypes } from "@/features/workouts/useWorkoutTypes";
+import { TypesManager } from "@/features/workouts/TypesManager";
 
 
 export default function WorkoutsPage() {
@@ -20,7 +21,12 @@ export default function WorkoutsPage() {
   const GOAL_MIN = profile?.daily_workout_goal_min ?? 40;
   const [range, setRange] = useState<"all" | "week" | "month">("all");
   const [edit, setEdit] = useState<Workout | null>(null);
-  const { data: all, loading } = useLoad(async () => unwrap(await supabase().from("workouts").select("*").order("date", { ascending: false })) as Workout[], [], [] as Workout[]);
+  const { data: everything, loading } = useLoad(async () => unwrap(await supabase().from("workouts").select("*").order("date", { ascending: false })) as Workout[], [], [] as Workout[]);
+  const wt = useWorkoutTypes();
+  const [sel, setSel] = useState<string[]>([]);      // chosen categories; empty = all
+  const [manage, setManage] = useState(false);
+  const all = sel.length ? everything.filter((w) => sel.includes(w.type)) : everything;
+  const typeMeta = wt.find;
 
   const now = new Date();
   const ws = weekStartOf(now, 1);
@@ -47,6 +53,13 @@ export default function WorkoutsPage() {
       <div className="min-w-0 space-y-5">
         <Card title={<span className="flex items-center gap-2"><Dumbbell size={18} className="text-accent" /> {t("workouts.journal")}</span>}
           action={<div className="segmented">{(["all", "week", "month"] as const).map((r) => <button key={r} data-on={range === r} onClick={() => setRange(r)}>{t(`workouts.r.${r}`)}</button>)}</div>}>
+          <div className="-mt-1 mb-3 flex flex-wrap items-center gap-1.5">
+            <button className="chip !py-1 text-sm" data-on={sel.length === 0} onClick={() => setSel([])}>{t("workouts.allCats")}</button>
+            {wt.active.map((x) => (
+              <button key={x.key} className="chip !py-1 text-sm" data-on={sel.includes(x.key)} onClick={() => setSel((a) => a.includes(x.key) ? a.filter((k) => k !== x.key) : [...a, x.key])}>{x.emoji} {x.name}</button>
+            ))}
+            <button className="icon-btn !h-8 !w-8" aria-label={t("workouts.cats")} title={t("workouts.cats")} onClick={() => setManage(true)}><Settings2 size={15} /></button>
+          </div>
           {!loading && shown.length === 0 ? <Empty>{t("workouts.empty")}</Empty> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-left text-[15px]">
@@ -57,7 +70,7 @@ export default function WorkoutsPage() {
                     return (
                       <tr key={w.id} onClick={() => setEdit(w)} className="cursor-pointer border-b border-line/60 transition hover:bg-white/40">
                         <td className="py-3">{format(fromISO(w.date), "d MMM", { locale: df })}</td>
-                        <td><span className="chip !px-3 !py-1 text-sm" style={{ background: `${m.color}26`, color: m.color }}>{m.emoji} {t(`workouts.t.${m.key}`)}</span></td>
+                        <td><span className="chip !px-3 !py-1 text-sm" style={{ background: `${m.color}26`, color: m.color }}>{m.emoji} {m.name}</span></td>
                         <td>{w.duration_min} {t("workouts.min")}</td>
                         <td>{w.calories ? `${w.calories} ${t("workouts.kcalShort")}` : "—"}</td>
                         <td><span className="flex items-center gap-1.5 text-[#1f9d6b]"><CheckCircle2 size={16} /> {t("workouts.done")}</span></td>
@@ -115,11 +128,12 @@ export default function WorkoutsPage() {
             })}
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-            {WORKOUT_TYPES.filter((x) => x.key !== "other").map((x) => <span key={x.key} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: x.color }} />{t(`workouts.t.${x.key}`)}</span>)}
+            {wt.active.filter((x) => x.key !== "other").map((x) => <span key={x.key} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: x.color }} />{x.emoji} {x.name}</span>)}
           </div>
         </Card>
       </div>
 
+      <TypesManager open={manage} onClose={() => setManage(false)} wt={wt} />
       <Modal open={!!edit} onClose={() => setEdit(null)} title={t("workouts.edit")} width="max-w-lg">
         <div className="max-h-[72vh] overflow-y-auto pr-1 scroll-soft"><WorkoutForm workout={edit} onDone={() => setEdit(null)} /></div>
       </Modal>

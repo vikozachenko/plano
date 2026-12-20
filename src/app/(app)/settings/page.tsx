@@ -16,7 +16,7 @@ const USER_TABLES = [
   "day_entries", "day_blocks", "day_priorities", "habits", "habit_logs", "routines", "routine_steps", "routine_logs", "weekly_reviews", "notes", "tasks",
   "projects", "project_tasks", "links", "goals", "goal_milestones", "life_areas", "wheel_snapshots", "wheel_scores", "vision_boards", "vision_items",
   "bucket_categories", "bucket_items", "challenges", "challenge_logs", "workouts", "workout_exercises", "books", "reading_logs",
-  "learning_topics", "learning_sessions", "learning_resources", "events",
+  "learning_topics", "learning_sessions", "learning_resources", "events", "categories", "workout_types", "workout_presets", "quotes",
 ];
 
 function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
@@ -89,7 +89,7 @@ export default function SettingsPage() {
     if (prompt(t("settings.wipeType")) !== "DELETE") return;
     setBusy(true);
     const sb = supabase();
-    for (const tb of ["habits", "routines", "projects", "goals", "life_areas", "vision_boards", "bucket_items", "bucket_categories", "challenges", "workouts", "books", "learning_topics", "events", "tasks", "notes", "weekly_reviews", "day_entries", "day_blocks", "day_priorities", "wheel_snapshots", "links"]) {
+    for (const tb of ["habits", "routines", "projects", "goals", "life_areas", "vision_boards", "bucket_items", "bucket_categories", "challenges", "workouts", "workout_types", "workout_presets", "categories", "quotes", "books", "learning_topics", "events", "tasks", "notes", "weekly_reviews", "day_entries", "day_blocks", "day_priorities", "wheel_snapshots", "links"]) {
       await sb.from(tb).delete().eq("user_id", user.id);
     }
     setBusy(false); await signOut();

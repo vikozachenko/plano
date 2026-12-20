@@ -46,7 +46,7 @@ function Item({ item, onPointerDown, onResize, onRotate, onDelete }: {
   );
 }
 
-export function VisionBoard({ board, items, year }: { board: Board | null; items: VisionItem[]; year: number }) {
+export function VisionBoard({ board, items, year, tall, title }: { board: Board | null; items: VisionItem[]; year: number; tall?: boolean; title?: string }) {
   const { t } = useT();
   const { user } = useAuth();
   const { bump } = useUi();
@@ -117,6 +117,35 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
     return (r.data as { id: string } | null)?.id ?? null;
   }
 
+  async function uploadFiles(list: File[], caption?: string, at?: { x: number; y: number }) {
+    if (!user) return;
+    const boardId = await ensureBoard();
+    if (!boardId) return;
+    for (const [i, f] of list.entries()) {
+      const path = await uploadImage(f, user.id, "vision");
+      const x = at ? Math.min(70, Math.max(0, at.x - 12 + i * 4)) : 6 + ((i * 17 + Math.random() * 20) % 55);
+      const y = at ? Math.min(65, Math.max(0, at.y - 10 + i * 4)) : 5 + ((i * 13 + Math.random() * 20) % 45);
+      const rot = Math.round((Math.random() * 10 - 5) * 10) / 10;
+      await supabase().from("vision_items").insert({ user_id: user.id, board_id: boardId, x, y, rotation: rot, z_index: items.length + 1 + i, type: "image", image_url: path, text: list.length === 1 ? caption?.trim() || null : null, width: 28, height: 26 });
+    }
+    bump();
+  }
+  async function onDrop(e: React.DragEvent) {
+    const fl = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith("image/"));
+    if (!fl.length) return;
+    e.preventDefault();
+    const box = area.current?.getBoundingClientRect();
+    setBusy(true);
+    try { await uploadFiles(fl, "", box ? { x: ((e.clientX - box.left) / box.width) * 100, y: ((e.clientY - box.top) / box.height) * 100 } : undefined); } finally { setBusy(false); }
+  }
+  async function onPaste(e: React.ClipboardEvent) {
+    const fl = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+    if (!fl.length) return;
+    e.preventDefault();
+    setBusy(true);
+    try { await uploadFiles(fl); } finally { setBusy(false); }
+  }
+
   async function add() {
     if (!user) return;
     setBusy(true);
@@ -126,10 +155,7 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
       const rot = Math.round((Math.random() * 10 - 5) * 10) / 10;
       const base = { user_id: user.id, board_id: boardId, x: 8 + Math.random() * 50, y: 6 + Math.random() * 45, rotation: rot, z_index: items.length + 1 };
       if (modal === "image" && files.length) {
-        for (const [i, f] of files.entries()) {
-          const path = await uploadImage(f, user.id, "vision");
-          await supabase().from("vision_items").insert({ ...base, x: 6 + ((i * 17 + Math.random() * 20) % 55), y: 5 + ((i * 13 + Math.random() * 20) % 45), z_index: items.length + 1 + i, type: "image", image_url: path, text: files.length === 1 ? text.trim() || null : null, width: 28, height: 26 });
-        }
+        await uploadFiles(files, text);
       } else if (modal === "text" && text.trim()) {
         await supabase().from("vision_items").insert({ ...base, type: "text", text: text.trim(), width: 30, height: 12 });
       } else return;
@@ -144,7 +170,9 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
   }
 
   const board_ = (
-    <div ref={area} className={full ? "relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-line/60 bg-white/30" : "relative h-[380px] resize-y overflow-hidden rounded-2xl border border-line/60 bg-white/30"}>
+    <div ref={area} tabIndex={0} onDragOver={(e) => e.preventDefault()} onDrop={onDrop} onPaste={onPaste}
+      className={full ? "relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-line/60 bg-white/30 outline-none" : `relative ${tall ? "h-[68vh] min-h-[420px]" : "h-[380px]"} resize-y overflow-hidden rounded-2xl border border-line/60 bg-white/30 outline-none`}>
+      {busy && <span className="absolute right-3 top-3 z-[5] rounded-full bg-white/80 px-3 py-1 text-xs text-[#3a3556]">…</span>}
       {merged.length === 0 && (
         <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-muted">{t("goals.visionEmpty")}</p>
       )}
@@ -157,7 +185,7 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
     <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
       <button className="btn" onClick={() => setModal("image")}><ImagePlus size={15} /> {t("goals.addPhoto")}</button>
       <button className="btn" onClick={() => setModal("text")}><StickyNote size={15} /> {t("goals.addNote")}</button>
-      <span className="hidden text-xs text-muted md:inline">{t("vision.hint")}</span>
+      <span className="hidden text-xs text-muted md:inline">{t("vision.hint")} {t("boards.dropHint")}</span>
     </div>
   );
   const dialog = (
@@ -181,7 +209,7 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
       <div className="fixed inset-0 z-[60] bg-black/45 p-3 backdrop-blur-sm">
         <div className="glass-strong flex h-full flex-col rounded-[26px] p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg font-semibold"><Flower2 size={20} className="text-pink" /> {t("goals.vision")}</h2>
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><Flower2 size={20} className="text-pink" /> {title ?? t("goals.vision")}</h2>
             <button className="btn" onClick={() => setFull(false)}><Minimize2 size={15} /> {t("vision.exit")}</button>
           </div>
           {board_}
@@ -193,7 +221,7 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
   }
   return (
     <Card
-      title={`${t("goals.vision")}`}
+      title={title ?? t("goals.vision")}
       icon={<Flower2 size={20} className="text-pink" />}
       action={<button className="icon-btn" onClick={() => setFull(true)} aria-label={t("vision.full")} title={t("vision.full")}><Maximize2 size={16} /></button>}
     >

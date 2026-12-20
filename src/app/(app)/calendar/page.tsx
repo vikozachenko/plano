@@ -9,7 +9,7 @@ import { useAuth, useT } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
 import { unwrap, useLoad } from "@/lib/hooks";
 import { iso } from "@/lib/dates";
-import { typeMeta } from "@/features/workouts/consts";
+import { useWorkoutTypes } from "@/features/workouts/useWorkoutTypes";
 import type { CalEvent, Project, Task, Workout } from "@/lib/types";
 import { EventForm } from "@/features/calendar/EventForm";
 import { GoogleSync } from "@/features/calendar/GoogleSync";
@@ -22,6 +22,8 @@ export default function CalendarPage() {
   const { t, df } = useT();
   const { profile } = useAuth();
   const wso = (profile?.week_starts_on ?? 1) as 0 | 1;
+  const wt = useWorkoutTypes();
+  const typeMeta = wt.find;
   const today = iso(new Date());
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth());
@@ -46,7 +48,7 @@ export default function CalendarPage() {
     data.events.forEach((e) => add(format(new Date(e.start_at), "yyyy-MM-dd"), { kind: e.category, title: e.title, color: e.color ?? KIND_COLOR[e.category], time: e.all_day ? undefined : format(new Date(e.start_at), "HH:mm"), event: e }));
     data.tasks.filter((x) => x.status !== "done").forEach((x) => x.due_date && add(x.due_date, { kind: "task", title: x.title, color: KIND_COLOR.task }));
     data.projects.forEach((p) => p.deadline && add(p.deadline, { kind: "project", title: p.title, color: KIND_COLOR.project }));
-    data.workouts.forEach((w) => add(w.date, { kind: "workout", title: `${typeMeta(w.type).emoji} ${t(`workouts.t.${typeMeta(w.type).key}`)} · ${w.duration_min} ${t("workouts.min")}`, color: KIND_COLOR.workout }));
+    data.workouts.forEach((w) => add(w.date, { kind: "workout", title: `${typeMeta(w.type).emoji} ${typeMeta(w.type).name} · ${w.duration_min} ${t("workouts.min")}`, color: KIND_COLOR.workout }));
     return m;
   }, [data, t]);
 
