@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, X } from "lucide-react";
+import { CalendarClock, ChevronDown, ChevronUp, X } from "lucide-react";
 import clsx from "clsx";
 import { Card, Empty } from "@/components/ui";
 import { useT, useUi } from "@/providers";
@@ -12,7 +12,7 @@ import type { DayBlock } from "@/lib/types";
 
 const HOUR_H = 60;
 
-export function DayPlan({ date, title }: { date: string; title?: string }) {
+export function DayPlan({ date, title, collapsible = false, onOpenChange }: { date: string; title?: string; collapsible?: boolean; onOpenChange?: (open: boolean) => void }) {
   const { t } = useT();
   const { openAdd } = useUi();
   const { data: blocks, setData } = useLoad(
@@ -22,6 +22,8 @@ export function DayPlan({ date, title }: { date: string; title?: string }) {
     [] as DayBlock[],
   );
 
+  const [open, setOpenState] = useState(!collapsible);
+  const setOpen = (v: boolean) => { setOpenState(v); onOpenChange?.(v); };
   const isToday = date === iso(new Date());
   const [nowMin, setNowMin] = useState(() => new Date().getHours() * 60 + new Date().getMinutes());
   useEffect(() => {
@@ -51,8 +53,25 @@ export function DayPlan({ date, title }: { date: string; title?: string }) {
     await supabase().from("day_blocks").delete().eq("id", b.id);
   }
 
+  if (collapsible && !open) {
+    const pending = blocks.filter((b) => !b.done);
+    const next = pending.find((b) => toMin(hm(b.start_time)) >= nowMin) ?? pending[0];
+    return (
+      <Card title={title ?? t("home.dayPlan")} icon={<CalendarClock size={20} className="text-violet" />}
+        action={<button className="icon-btn" onClick={() => setOpen(true)} aria-label={t("home.expand")}><ChevronDown size={18} /></button>}>
+        <button className="block w-full text-left" onClick={() => setOpen(true)}>
+          <div className="text-[15px] font-medium">{t("home.blocksCount", { n: blocks.length })}</div>
+          <div className="mt-1 truncate text-sm text-muted">
+            {blocks.length === 0 ? t("home.emptyDay") : next ? `${t("home.next")}: ${hm(next.start_time)} · ${next.title}` : t("home.allDone")}
+          </div>
+        </button>
+      </Card>
+    );
+  }
+
   return (
-    <Card title={title ?? t("home.dayPlan")} icon={<CalendarClock size={20} className="text-violet" />}>
+    <Card title={title ?? t("home.dayPlan")} icon={<CalendarClock size={20} className="text-violet" />}
+      action={collapsible ? <button className="icon-btn" onClick={() => setOpen(false)} aria-label={t("home.collapse")}><ChevronUp size={18} /></button> : undefined}>
       <div className="relative" style={{ height: (endH - startH) * HOUR_H + 14 }}>
         {hours.map((h) => (
           <div key={h} className="absolute inset-x-0" style={{ top: (h - startH) * HOUR_H }}>

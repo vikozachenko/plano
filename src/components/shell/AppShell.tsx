@@ -4,12 +4,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell, MoonStar, MoreHorizontal, Pause, Play, Plus, RotateCcw, Search, Sparkles, Sun,
+  Bell, MoonStar, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Pause, Play, Plus, RotateCcw, Search, Sparkles, Sun,
 } from "lucide-react";
 import clsx from "clsx";
 import { Avatar, Modal } from "@/components/ui";
 import { AddModal } from "@/components/shell/AddModal";
-import { MOBILE_MAIN, NAV } from "@/components/shell/nav";
+import { GROUPS, MOBILE_MAIN, NAV } from "@/components/shell/nav";
 import { useAuth, useFocus, useT, useTheme, useUi } from "@/providers";
 import { cap } from "@/lib/dates";
 import { format } from "date-fns";
@@ -101,22 +101,37 @@ function Sidebar() {
   const pathname = usePathname();
   const { t } = useT();
   const { profile } = useAuth();
+  const [mini, setMini] = useState(false);
+  useEffect(() => { try { setMini(localStorage.getItem("plano.sidebar") === "mini"); } catch {} }, []);
+  const flip = () => setMini((m) => { const n = !m; try { localStorage.setItem("plano.sidebar", n ? "mini" : "full"); } catch {} return n; });
   return (
-    <aside className="glass sticky top-[92px] hidden h-[calc(100vh-108px)] w-[250px] shrink-0 flex-col rounded-[26px] p-3 lg:flex">
-      <nav className="scroll-soft flex-1 space-y-1 overflow-y-auto pr-1">
-        {NAV.map(({ href, key, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          return (
-            <Link key={href} href={href} className="nav-item" data-active={active}>
-              <Icon size={19} strokeWidth={1.9} />
-              {t(key)}
-            </Link>
-          );
-        })}
+    <aside className={clsx("glass sticky top-[92px] hidden h-[calc(100vh-108px)] shrink-0 flex-col rounded-[26px] p-3 transition-[width] duration-200 lg:flex", mini ? "w-[76px]" : "w-[250px]")}>
+      <nav className="scroll-soft flex-1 space-y-3 overflow-y-auto overflow-x-hidden pr-0.5">
+        {GROUPS.map((g, gi) => (
+          <div key={gi} className="space-y-1">
+            {g.key && !mini && <div className="px-3.5 pb-0.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-faint">{t(g.key)}</div>}
+            {g.key && mini && <div className="mx-3 border-t border-line" />}
+            {g.items.map((href) => {
+              const item = NAV.find((n) => n.href === href);
+              if (!item) return null;
+              const { key, icon: Icon } = item;
+              const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+              return (
+                <Link key={href} href={href} className={clsx("nav-item", mini && "justify-center !px-0")} data-active={active} title={mini ? t(key) : undefined}>
+                  <Icon size={19} strokeWidth={1.9} className="shrink-0" />
+                  {!mini && <span className="truncate">{t(key)}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
-      <div className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-3">
+      <div className={clsx("mt-2 flex items-center gap-3 border-t border-line pt-3", mini ? "flex-col" : "px-2")}>
         <Avatar src={profile?.avatar_url} name={profile?.display_name} size={36} />
-        <span className="truncate font-medium">{profile?.display_name || "…"}</span>
+        {!mini && <span className="flex-1 truncate font-medium">{profile?.display_name || "…"}</span>}
+        <button className="icon-btn !h-8 !w-8" onClick={flip} aria-label={mini ? t("nav.expand") : t("nav.collapse")} title={mini ? t("nav.expand") : t("nav.collapse")}>
+          {mini ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+        </button>
       </div>
     </aside>
   );

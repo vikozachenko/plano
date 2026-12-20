@@ -100,7 +100,7 @@ export type Note = {
   content: PlanContent | Record<string, unknown>;
 };
 
-export type Quote = { id: string; text: string; author: string | null };
+export type Quote = { id: string; text: string; author: string | null; image_url?: string | null };
 
 export type Routine = {
   id: string;

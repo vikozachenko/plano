@@ -26,3 +26,12 @@ export const NAV: NavItem[] = [
 
 /** Bottom bar on phones shows these; everything else is under "More". */
 export const MOBILE_MAIN = ["/", "/plan", "/habits", "/goals"];
+
+/** Sidebar sections. `null` title = no header (top of the list). */
+export const GROUPS: { key: Key | null; items: string[] }[] = [
+  { key: null, items: ["/"] },
+  { key: "nav.g.plan", items: ["/plan", "/tasks", "/projects", "/goals", "/challenges"] },
+  { key: "nav.g.daily", items: ["/habits", "/notes", "/calendar"] },
+  { key: "nav.g.me", items: ["/learning", "/library", "/workouts", "/bucket"] },
+  { key: "nav.g.overview", items: ["/analytics", "/settings"] },
+];

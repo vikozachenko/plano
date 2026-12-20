@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Orbit } from "lucide-react";
-import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from "recharts";
+import { WheelSvg } from "@/features/goals/WheelSvg";
 import { Card, Modal } from "@/components/ui";
 import { useAuth, useT, useUi } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
@@ -23,8 +23,7 @@ export function Wheel({ year, areas, snapshots, scores }: {
   const prev = ordered[1];
   const scoreOf = (snap: WheelSnapshot | undefined, a: LifeArea) =>
     snap ? scores.find((s) => s.snapshot_id === snap.id && s.area_id === a.id)?.score ?? 0 : 0;
-  const data = areas.map((a) => ({ area: a.name, now: scoreOf(latest, a), before: scoreOf(prev, a) }));
-  const avg = latest && areas.length ? data.reduce((s, d) => s + d.now, 0) / areas.length : 0;
+  const avg = latest && areas.length ? areas.reduce((s, a) => s + scoreOf(latest, a), 0) / areas.length : 0;
 
   function openModal() {
     setDraft(Object.fromEntries(areas.map((a) => [a.id, scoreOf(latest, a) || 5])));
@@ -48,18 +47,7 @@ export function Wheel({ year, areas, snapshots, scores }: {
   return (
     <Card title={t("goals.wheel", { year })} icon={<Orbit size={20} className="text-violet" />}>
       {latest ? (
-        <div className="h-[290px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <RadarChart data={data} outerRadius="68%">
-              <PolarGrid stroke="var(--line)" />
-              <PolarAngleAxis dataKey="area" tick={{ fill: "var(--ink)", fontSize: 13 }} />
-              <PolarRadiusAxis angle={90} domain={[0, 10]} tick={{ fill: "var(--muted)", fontSize: 10 }} axisLine={false} tickCount={6} />
-              {prev && <Radar dataKey="before" stroke="var(--cyan)" fill="var(--cyan)" fillOpacity={0.1} strokeWidth={1.5} isAnimationActive={false} />}
-              <Radar dataKey="now" stroke="var(--violet)" fill="var(--violet)" fillOpacity={0.28} strokeWidth={2.5}
-                dot={{ r: 3.5, fill: "var(--violet)" }} isAnimationActive={false} />
-            </RadarChart>
-          </ResponsiveContainer>
-        </div>
+        <WheelSvg areas={areas} scores={areas.map((a) => scoreOf(latest, a))} prev={prev ? areas.map((a) => scoreOf(prev, a)) : undefined} />
       ) : (
         <p className="rounded-2xl border border-dashed border-line px-4 py-10 text-center text-sm text-muted">{t("goals.wheelEmpty")}</p>
       )}
