@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import clsx from "clsx";
 import { useT } from "@/providers";
@@ -44,10 +45,11 @@ export function Modal({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  // portal: a glass card (backdrop-filter) would otherwise become the containing block of position:fixed
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0b0c16]/30 p-3 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#0b0c16]/30 p-3 backdrop-blur-sm sm:items-center"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className={clsx("glass-strong pop w-full rounded-3xl p-5 sm:p-6", width)} role="dialog" aria-modal>
@@ -59,7 +61,8 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

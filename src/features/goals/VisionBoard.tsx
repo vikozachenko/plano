@@ -1,15 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Flower2, ImagePlus, Plus, StickyNote, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Flower2, ImagePlus, Maximize2, Minimize2, Plus, RotateCw, StickyNote, X } from "lucide-react";
 import { Card, Modal } from "@/components/ui";
 import { useAuth, useT, useUi } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
 import { uploadImage, useImageUrl } from "@/lib/images";
 import type { VisionBoard as Board, VisionItem } from "@/lib/types";
 
-function Item({ item, onPointerDown, onDelete }: {
-  item: VisionItem; onPointerDown: (e: React.PointerEvent) => void; onDelete: () => void;
+function Item({ item, onPointerDown, onResize, onRotate, onDelete }: {
+  item: VisionItem; onPointerDown: (e: React.PointerEvent) => void; onResize: (e: React.PointerEvent) => void; onRotate: () => void; onDelete: () => void;
 }) {
   const url = useImageUrl(item.image_url);
   const isImage = item.type === "image";
@@ -29,9 +29,19 @@ function Item({ item, onPointerDown, onDelete }: {
       </div>
       <button
         onPointerDown={(e) => e.stopPropagation()} onClick={onDelete}
-        className="absolute -right-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid"
+        className="keep-light absolute -right-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid"
         aria-label="Delete"
       ><X size={12} /></button>
+      <button
+        onPointerDown={(e) => e.stopPropagation()} onClick={onRotate}
+        className="keep-light absolute -left-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid"
+        aria-label="Rotate"
+      ><RotateCw size={12} /></button>
+      <span
+        onPointerDown={onResize}
+        className="keep-light absolute -bottom-2 -right-2 hidden h-5 w-5 cursor-nwse-resize rounded-full border-2 border-white bg-violet shadow group-hover:block"
+        style={{ touchAction: "none" }}
+      />
     </div>
   );
 }
@@ -44,7 +54,6 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
   const [local, setLocal] = useState<Record<string, Partial<VisionItem>>>({});
   const [modal, setModal] = useState<"image" | "text" | null>(null);
   const [text, setText] = useState("");
-  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
 
   const merged = items.map((i) => ({ ...i, ...local[i.id] }));
@@ -70,6 +79,38 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
     window.addEventListener("pointerup", up);
   }
 
+  function startResize(e: React.PointerEvent, item: VisionItem) {
+    e.stopPropagation(); e.preventDefault();
+    const box = area.current?.getBoundingClientRect();
+    if (!box) return;
+    const sx = e.clientX, w0 = item.width;
+    let nw = w0;
+    const move = (ev: PointerEvent) => {
+      nw = Math.min(90, Math.max(10, w0 + ((ev.clientX - sx) / box.width) * 100));
+      setLocal((l) => ({ ...l, [item.id]: { ...l[item.id], width: nw } }));
+    };
+    const up = async () => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+      await supabase().from("vision_items").update({ width: nw }).eq("id", item.id);
+      bump();
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  }
+  async function rotate(item: VisionItem) {
+    const r = (Math.round(item.rotation / 15) * 15 + 15) % 360;
+    setLocal((l) => ({ ...l, [item.id]: { ...l[item.id], rotation: r } }));
+    await supabase().from("vision_items").update({ rotation: r }).eq("id", item.id);
+    bump();
+  }
+
+  const [full, setFull] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  useEffect(() => {
+    if (!full) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setFull(false);
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [full]);
+
   async function ensureBoard() {
     if (board) return board.id;
     const r = await supabase().from("vision_boards").insert({ user_id: user!.id, year, title: `${t("goals.visionTitle")} ${year}` }).select("id").maybeSingle();
@@ -84,13 +125,15 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
       if (!boardId) return;
       const rot = Math.round((Math.random() * 10 - 5) * 10) / 10;
       const base = { user_id: user.id, board_id: boardId, x: 8 + Math.random() * 50, y: 6 + Math.random() * 45, rotation: rot, z_index: items.length + 1 };
-      if (modal === "image" && file) {
-        const path = await uploadImage(file, user.id, "vision");
-        await supabase().from("vision_items").insert({ ...base, type: "image", image_url: path, text: text.trim() || null, width: 34, height: 30 });
+      if (modal === "image" && files.length) {
+        for (const [i, f] of files.entries()) {
+          const path = await uploadImage(f, user.id, "vision");
+          await supabase().from("vision_items").insert({ ...base, x: 6 + ((i * 17 + Math.random() * 20) % 55), y: 5 + ((i * 13 + Math.random() * 20) % 45), z_index: items.length + 1 + i, type: "image", image_url: path, text: files.length === 1 ? text.trim() || null : null, width: 28, height: 26 });
+        }
       } else if (modal === "text" && text.trim()) {
         await supabase().from("vision_items").insert({ ...base, type: "text", text: text.trim(), width: 30, height: 12 });
       } else return;
-      setText(""); setFile(null); setModal(null);
+      setText(""); setFiles([]); setModal(null);
       bump();
     } finally { setBusy(false); }
   }
@@ -100,37 +143,63 @@ export function VisionBoard({ board, items, year }: { board: Board | null; items
     bump();
   }
 
+  const board_ = (
+    <div ref={area} className={full ? "relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-line/60 bg-white/30" : "relative h-[380px] resize-y overflow-hidden rounded-2xl border border-line/60 bg-white/30"}>
+      {merged.length === 0 && (
+        <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-muted">{t("goals.visionEmpty")}</p>
+      )}
+      {merged.map((it) => (
+        <Item key={it.id} item={it} onPointerDown={(e) => startDrag(e, it)} onResize={(e) => startResize(e, it)} onRotate={() => rotate(it)} onDelete={() => remove(it.id)} />
+      ))}
+    </div>
+  );
+  const bar = (
+    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <button className="btn" onClick={() => setModal("image")}><ImagePlus size={15} /> {t("goals.addPhoto")}</button>
+      <button className="btn" onClick={() => setModal("text")}><StickyNote size={15} /> {t("goals.addNote")}</button>
+      <span className="hidden text-xs text-muted md:inline">{t("vision.hint")}</span>
+    </div>
+  );
+  const dialog = (
+    <Modal open={modal !== null} onClose={() => setModal(null)} title={<span className="flex items-center gap-2"><Plus size={16} /> {t("goals.addWish")}</span>} width="max-w-sm">
+      <div className="space-y-3">
+        {modal === "image" && (
+          <><input type="file" accept="image/*" multiple className="field !py-2" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /><p className="text-xs text-muted">{t("vision.addMany")}</p></>
+        )}
+        <input className="field" autoFocus value={text} placeholder={modal === "image" ? t("goals.caption") : t("goals.wishText")}
+          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
+      </div>
+      <div className="mt-5 flex justify-end gap-2">
+        <button className="btn" onClick={() => setModal(null)}>{t("common.cancel")}</button>
+        <button className="btn btn-primary" disabled={busy || (modal === "image" ? files.length === 0 : !text.trim())} onClick={add}>{t("common.add")}</button>
+      </div>
+    </Modal>
+  );
+
+  if (full) {
+    return (
+      <div className="fixed inset-0 z-[60] bg-black/45 p-3 backdrop-blur-sm">
+        <div className="glass-strong flex h-full flex-col rounded-[26px] p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><Flower2 size={20} className="text-pink" /> {t("goals.vision")}</h2>
+            <button className="btn" onClick={() => setFull(false)}><Minimize2 size={15} /> {t("vision.exit")}</button>
+          </div>
+          {board_}
+          {bar}
+        </div>
+        {dialog}
+      </div>
+    );
+  }
   return (
     <Card
       title={`${t("goals.vision")}`}
       icon={<Flower2 size={20} className="text-pink" />}
+      action={<button className="icon-btn" onClick={() => setFull(true)} aria-label={t("vision.full")} title={t("vision.full")}><Maximize2 size={16} /></button>}
     >
-      <div ref={area} className="relative h-[340px] overflow-hidden rounded-2xl border border-line/60 bg-white/30">
-        {merged.length === 0 && (
-          <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm text-muted">{t("goals.visionEmpty")}</p>
-        )}
-        {merged.map((it) => (
-          <Item key={it.id} item={it} onPointerDown={(e) => startDrag(e, it)} onDelete={() => remove(it.id)} />
-        ))}
-      </div>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <button className="btn" onClick={() => setModal("image")}><ImagePlus size={15} /> {t("goals.addPhoto")}</button>
-        <button className="btn" onClick={() => setModal("text")}><StickyNote size={15} /> {t("goals.addNote")}</button>
-      </div>
-
-      <Modal open={modal !== null} onClose={() => setModal(null)} title={<span className="flex items-center gap-2"><Plus size={16} /> {t("goals.addWish")}</span>} width="max-w-sm">
-        <div className="space-y-3">
-          {modal === "image" && (
-            <input type="file" accept="image/*" className="field !py-2" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          )}
-          <input className="field" autoFocus value={text} placeholder={modal === "image" ? t("goals.caption") : t("goals.wishText")}
-            onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
-        </div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button className="btn" onClick={() => setModal(null)}>{t("common.cancel")}</button>
-          <button className="btn btn-primary" disabled={busy || (modal === "image" ? !file : !text.trim())} onClick={add}>{t("common.add")}</button>
-        </div>
-      </Modal>
+      {board_}
+      {bar}
+      {dialog}
     </Card>
   );
 }

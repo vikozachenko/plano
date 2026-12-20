@@ -18,6 +18,7 @@ export function GoalForm({ open, onClose, goal, areas, year }: {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [area, setArea] = useState("");
+  const [na, setNa] = useState({ emoji: "✨", name: "" });
   const [date, setDate] = useState("");
   const [status, setStatus] = useState<Goal["status"]>("active");
   const [target, setTarget] = useState("");
@@ -40,8 +41,15 @@ export function GoalForm({ open, onClose, goal, areas, year }: {
 
   async function save() {
     if (!user || !title.trim()) return;
+    let areaId: string | null = area && area !== "__new" ? area : null;
+    if (area === "__new" && na.name.trim()) {
+      const palette = ["#52a2ff", "#b885ff", "#ff7baf", "#4be3e3", "#ffa36b"];
+      const ar = await supabase().from("life_areas").insert({ user_id: user.id, name: na.name.trim(), emoji: na.emoji || null, color: palette[areas.length % palette.length], position: areas.length }).select("id").maybeSingle();
+      if (ar.error) return setErr(ar.error.message);
+      areaId = (ar.data as { id: string } | null)?.id ?? null;
+    }
     const row = {
-      title: title.trim(), description: desc.trim() || null, area_id: area || null, target_date: date || null,
+      title: title.trim(), description: desc.trim() || null, area_id: areaId, target_date: date || null,
       status, target_value: target ? Number(target) : null, unit: target ? unit.trim() || null : null,
     };
     const sb = supabase();
@@ -80,7 +88,14 @@ export function GoalForm({ open, onClose, goal, areas, year }: {
             {t("goals.area")}
             <select className="field mt-1" value={area} onChange={(e) => setArea(e.target.value)}>
               {areas.map((a) => <option key={a.id} value={a.id}>{a.emoji} {a.name}</option>)}
+              <option value="__new">＋ {t("areas.new")}</option>
             </select>
+            {area === "__new" && (
+              <span className="mt-2 flex gap-2">
+                <input className="field !w-14 text-center" value={na.emoji} maxLength={4} onChange={(e) => setNa({ ...na, emoji: e.target.value })} />
+                <input className="field flex-1" placeholder={t("areas.name")} value={na.name} onChange={(e) => setNa({ ...na, name: e.target.value })} />
+              </span>
+            )}
           </label>
           <label className="block text-sm text-muted">
             {t("goals.deadline")}

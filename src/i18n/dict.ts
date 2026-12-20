@@ -530,6 +530,18 @@ const uk = {
   "block.drag": "Перетягни, щоб змінити час",
   "settings.cats": "Категорії",
 
+  "areas.new": "Нова сфера…",
+  "areas.name": "Назва сфери",
+  "areas.edit": "Сфери",
+  "areas.hint": "Додавай, перейменовуй і фарбуй сфери життя. Колесо підлаштується саме.",
+  "areas.confirmDelete": "Видалити сферу? Її оцінки зникнуть, а цілі лишаться без сфери.",
+  "vision.full": "На весь екран",
+  "vision.exit": "Закрити",
+  "vision.rotate": "Повернути",
+  "vision.bigger": "Розмір: потягни за кут",
+  "vision.hint": "Перетягуй, розтягуй за правий нижній кут, повертай кнопкою ⟳.",
+  "vision.addMany": "Можна обрати кілька фото одразу",
+
   "soon.title": "Цей розділ вже в плані",
   "soon.text": "Ми будуємо Plano по етапах. Цей екран з'явиться в одному з наступних оновлень.",
 } as const;
@@ -1065,6 +1077,18 @@ const en: Record<Key, string> = {
   "block.edit": "Edit item",
   "block.drag": "Drag to change the time",
   "settings.cats": "Categories",
+
+  "areas.new": "New area…",
+  "areas.name": "Area name",
+  "areas.edit": "Areas",
+  "areas.hint": "Add, rename and recolor your life areas. The wheel adapts automatically.",
+  "areas.confirmDelete": "Delete this area? Its scores disappear and goals stay without an area.",
+  "vision.full": "Full screen",
+  "vision.exit": "Close",
+  "vision.rotate": "Rotate",
+  "vision.bigger": "Resize: drag the corner",
+  "vision.hint": "Drag, resize from the bottom-right corner, rotate with ⟳.",
+  "vision.addMany": "You can pick several photos at once",
 
   "soon.title": "This section is on the way",
   "soon.text": "Plano is built in stages. This screen will arrive in one of the next updates.",
