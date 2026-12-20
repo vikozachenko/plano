@@ -62,8 +62,8 @@ export default function WorkoutsPage() {
           </div>
           {!loading && shown.length === 0 ? <Empty>{t("workouts.empty")}</Empty> : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-[15px]">
-                <thead><tr className="border-b border-line text-sm text-muted"><th className="pb-2 font-medium">{t("learning.date")}</th><th className="pb-2 font-medium">{t("workouts.type")}</th><th className="pb-2 font-medium">{t("workouts.duration")}</th><th className="pb-2 font-medium">{t("workouts.kcal")}</th><th className="pb-2 font-medium">{t("workouts.status")}</th></tr></thead>
+              <table className="w-full text-left sm:min-w-[520px] text-[15px]">
+                <thead><tr className="border-b border-line text-sm text-muted"><th className="pb-2 font-medium">{t("learning.date")}</th><th className="pb-2 font-medium">{t("workouts.type")}</th><th className="pb-2 font-medium">{t("workouts.duration")}</th><th className="hidden pb-2 font-medium sm:table-cell">{t("workouts.kcal")}</th><th className="hidden pb-2 font-medium sm:table-cell">{t("workouts.status")}</th></tr></thead>
                 <tbody>
                   {shown.map((w) => {
                     const m = typeMeta(w.type);
@@ -72,8 +72,8 @@ export default function WorkoutsPage() {
                         <td className="py-3">{format(fromISO(w.date), "d MMM", { locale: df })}</td>
                         <td><span className="chip !px-3 !py-1 text-sm" style={{ background: `${m.color}26`, color: m.color }}>{m.emoji} {m.name}</span></td>
                         <td>{w.duration_min} {t("workouts.min")}</td>
-                        <td>{w.calories ? `${w.calories} ${t("workouts.kcalShort")}` : "—"}</td>
-                        <td><span className="flex items-center gap-1.5 text-[#1f9d6b]"><CheckCircle2 size={16} /> {t("workouts.done")}</span></td>
+                        <td className="hidden sm:table-cell">{w.calories ? `${w.calories} ${t("workouts.kcalShort")}` : "—"}</td>
+                        <td className="hidden sm:table-cell"><span className="flex items-center gap-1.5 text-[#1f9d6b]"><CheckCircle2 size={16} /> {t("workouts.done")}</span></td>
                       </tr>
                     );
                   })}

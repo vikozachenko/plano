@@ -596,6 +596,7 @@ const uk = {
   "media.count": "Збережено: {n}",
   "media.migrationHint": "виконай міграцію 0006_media_items.sql у Supabase",
   "media.untitled": "Без назви",
+  "common.back": "Назад",
   "soon.title": "Цей розділ вже в плані",
   "soon.text": "Ми будуємо Plano по етапах. Цей екран з'явиться в одному з наступних оновлень.",
 } as const;
@@ -1198,6 +1199,7 @@ const en: Record<Key, string> = {
   "media.count": "Saved: {n}",
   "media.migrationHint": "run migration 0006_media_items.sql in Supabase",
   "media.untitled": "Untitled",
+  "common.back": "Back",
   "soon.title": "This section is on the way",
   "soon.text": "Plano is built in stages. This screen will arrive in one of the next updates.",
 };

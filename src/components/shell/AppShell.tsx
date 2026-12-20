@@ -10,6 +10,7 @@ import clsx from "clsx";
 import { Avatar, Modal } from "@/components/ui";
 import { AddModal } from "@/components/shell/AddModal";
 import { PlayerProvider } from "@/features/media/player";
+import { ImageViewer } from "@/components/ui/ImageViewer";
 import { GROUPS, MOBILE_MAIN, NAV } from "@/components/shell/nav";
 import { useAuth, useFocus, useT, useTheme, useUi } from "@/providers";
 import { cap } from "@/lib/dates";
@@ -148,7 +149,7 @@ function MobileNav() {
 
   return (
     <>
-      <nav className="glass-strong fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-3xl px-2 py-2 lg:hidden">
+      <nav className="glass-strong fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center justify-around rounded-3xl px-2 py-2 lg:hidden">
         {main.map(({ href, key, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
@@ -189,7 +190,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
   return (
     <PlayerProvider>
-    <div className="mx-auto max-w-[1680px] px-3 pb-28 pt-3 sm:px-5 lg:pb-6">
+    <div className="mx-auto max-w-[1680px] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 lg:pb-6">
       <Header />
       <div className="mt-4 flex items-start gap-5">
         <Sidebar />
@@ -197,6 +198,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
       <MobileNav />
       <AddModal />
+      <ImageViewer />
     </div>
     </PlayerProvider>
   );

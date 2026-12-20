@@ -27,7 +27,7 @@ function ItemCard({ item, cat, list, onOpen, onToggle }: {
         style={{ background: `radial-gradient(circle at 30% 25%, ${c}66, transparent 62%), linear-gradient(135deg, ${c}33, #ffffff00)` }}>
         {img
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={img} alt="" className={clsx("h-full w-full object-cover", done && "opacity-70")} />
+          ? <img src={img} alt="" data-zoom decoding="async" className={clsx("h-full w-full object-cover", done && "opacity-70")} />
           : <span className={clsx("absolute inset-0 grid place-items-center", list ? "text-2xl" : "text-5xl")}>{cat?.emoji ?? (item.kind === "wish" ? "🛍️" : "✨")}</span>}
         <button aria-label="done" onClick={(e) => { e.stopPropagation(); onToggle(); }}
           className={clsx("absolute left-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full border backdrop-blur", done ? "border-transparent bg-accent text-white" : "border-white/70 bg-white/60 text-transparent group-hover:text-accent/60")}>

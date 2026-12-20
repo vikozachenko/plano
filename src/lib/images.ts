@@ -7,30 +7,32 @@ const BUCKET = "images";
 const isDirect = (s: string) => /^(https?:|data:|blob:)/.test(s);
 const cache = new Map<string, { url: string; exp: number }>();
 
-const MAX_SIDE = 2000;
-
-/** Shrinks big photos (max 2000px, JPEG) before upload; small files, GIF and SVG are left alone. */
-async function shrinkImage(file: File): Promise<File> {
-  if (!file.type.startsWith("image/") || /gif|svg/.test(file.type)) return file;
+/** Keeps photos sharp on 3x phone screens (long side <= 2400 px, JPEG 90%) without uploading 8 MB originals. */
+async function shrink(file: File, max = 2400): Promise<File> {
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) return file; // gif / svg stay untouched
   try {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size < 1_500_000) { bmp.close(); return file; }
-    const cv = document.createElement("canvas");
-    cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
-    const ctx = cv.getContext("2d");
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const isPng = /png/i.test(file.type);
+    if (scale === 1 && file.size < 1_500_000 && /jpeg/i.test(file.type)) { bmp.close(); return file; }
+    const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
     if (!ctx) { bmp.close(); return file; }
-    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, 0, 0, w, h);
     bmp.close();
-    const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, "image/jpeg", 0.85));
-    if (!blob || blob.size >= file.size) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    const type = isPng ? "image/png" : "image/jpeg"; // PNG keeps transparency (stickers)
+    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, type, 0.9));
+    if (!blob || blob.size >= file.size && scale === 1) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + (isPng ? ".png" : ".jpg"), { type });
   } catch { return file; }
 }
 
 /** Uploads a picture to the private `images` bucket (folder = user id). Returns the storage path. */
-export async function uploadImage(file: File, userId: string, folder = "misc"): Promise<string> {
+export async function uploadImage(original: File, userId: string, folder = "misc"): Promise<string> {
+  const file = await shrink(original);
   if (DEMO) {
     return new Promise((resolve, reject) => {
       const r = new FileReader();
@@ -39,7 +41,6 @@ export async function uploadImage(file: File, userId: string, folder = "misc"): 
       r.readAsDataURL(file);
     });
   }
-  file = await shrinkImage(file);
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `${userId}/${folder}/${crypto.randomUUID()}.${ext || "jpg"}`;
   const { error } = await supabase().storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });

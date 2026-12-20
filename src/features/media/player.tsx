@@ -25,7 +25,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ playing, play, close: () => setPlaying(null) }}>
       {children}
       {playing && (
-        <div className="fixed bottom-24 right-3 z-40 w-[min(360px,calc(100vw-1.5rem))] lg:bottom-5 lg:right-5">
+        <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-3 z-40 w-[min(360px,calc(100vw-1.5rem))] lg:bottom-5 lg:right-5">
           <div className="glass-strong rounded-3xl p-2.5 shadow-xl">
             <div className="flex items-center gap-2 px-2 pb-2">
               <span className="text-lg">{playing.p.emoji}</span>

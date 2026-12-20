@@ -5,11 +5,14 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Plano",
   description: "Personal planner: goals, habits, projects, notes",
+  appleWebApp: { capable: true, title: "Plano", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#e6f0fc",
 };
 

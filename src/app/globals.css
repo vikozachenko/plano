@@ -88,6 +88,7 @@ html {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   font-family: var(--font-sans);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -330,3 +331,11 @@ body::before {
 [data-theme="dark"] [class*="bg-white/"]:not(.keep-light) {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
+
+/* iPhone: inputs below 16px make Safari zoom the page on focus; keep taps snappy and notches safe */
+@media (max-width: 1023px) {
+  .field, input.field, select.field, textarea.field { font-size: 16px; }
+  button, a, .chip, .segmented button { touch-action: manipulation; }
+  .icon-btn { min-width: 40px; min-height: 40px; }
+}
+html { overscroll-behavior-y: none; }

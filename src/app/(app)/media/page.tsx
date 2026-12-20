@@ -98,7 +98,7 @@ export default function MediaPage() {
       <Card title={<span>🐷 {t("media.title")}</span>}
         action={<span className="text-sm text-muted">{t("media.count", { n: items.length })}</span>}>
         <div className="flex flex-col gap-2.5 md:flex-row">
-          <textarea className="field min-h-[48px] flex-1 resize-y" rows={1} value={url} placeholder={t("media.paste")} onChange={(e) => setUrl(e.target.value)} />
+          <textarea className="field min-h-[72px] flex-1 resize-y md:min-h-[48px]" rows={2} value={url} placeholder={t("media.paste")} onChange={(e) => setUrl(e.target.value)} />
           <input className="field md:w-[260px]" list="coll" value={coll} placeholder={t("media.collection")} onChange={(e) => setColl(e.target.value)} />
           <datalist id="coll">{collections.map((c) => <option key={c} value={c} />)}</datalist>
           <button className="btn btn-primary" disabled={busy || lines.length === 0} onClick={addAll}><Plus size={16} /> {t("media.add")}</button>
@@ -115,7 +115,7 @@ export default function MediaPage() {
           <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
           <input className="field !pl-10" value={q} placeholder={t("media.search")} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <div className="segmented">
+        <div className="segmented max-w-full overflow-x-auto scroll-soft">
           <button data-on={kind === "all"} onClick={() => setKind("all")}>{t("media.all")}</button>
           {KINDS.map((k) => <button key={k} data-on={kind === k} onClick={() => setKind(k)}>{t(`media.k.${k}` as Key)}</button>)}
         </div>

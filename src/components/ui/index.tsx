@@ -49,10 +49,10 @@ export function Modal({
   // portal: a glass card (backdrop-filter) would otherwise become the containing block of position:fixed
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#0b0c16]/30 p-3 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#0b0c16]/30 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm sm:items-center"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={clsx("glass-strong pop w-full rounded-3xl p-5 sm:p-6", width)} role="dialog" aria-modal>
+      <div className={clsx("glass-strong pop max-h-full w-full overflow-y-auto overscroll-contain rounded-3xl p-5 sm:p-6", width)} role="dialog" aria-modal>
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold">{title}</h3>
           <button className="icon-btn !h-9 !w-9" onClick={onClose} aria-label={t("common.close")}>

@@ -105,7 +105,7 @@ function Pic({ src, big, seed = "" }: { src: string | null; big?: boolean; seed?
   const h = hash(seed || "x");
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt="" className={`${size} shrink-0 rounded-2xl object-cover shadow-sm`} />;
+    return <img src={url} alt="" data-zoom className={`${size} shrink-0 cursor-zoom-in rounded-2xl object-cover shadow-sm`} />;
   }
   return (
     <div className={`${size} grid shrink-0 place-items-center rounded-2xl ${big ? "text-6xl" : "text-4xl"}`} style={{ background: BGS[(h >> 3) % BGS.length] }}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bold, Heading2, ImagePlus, Italic, List, ListChecks, ListOrdered, Link2, Pencil, Pin, Plus, Strikethrough, Trash2, Underline, X } from "lucide-react";
+import { ArrowLeft, Bold, Heading2, ImagePlus, Italic, List, ListChecks, ListOrdered, Link2, Pencil, Pin, Plus, Strikethrough, Trash2, Underline, X } from "lucide-react";
 import { format } from "date-fns";
 import clsx from "clsx";
 import { Empty } from "@/components/ui";
@@ -31,7 +31,7 @@ function Pic({ path, onRemove }: { path: string; onRemove: () => void }) {
     <div className="group relative h-28 w-28 overflow-hidden rounded-xl border border-line bg-white/60">
       {url
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={url} alt="" className="h-full w-full object-cover" /> : null}
+        ? <img src={url} alt="" data-zoom className="h-full w-full cursor-zoom-in object-cover" /> : null}
       <button aria-label="remove" onClick={onRemove} className="absolute right-1 top-1 hidden rounded-full bg-white/90 p-1 group-hover:block"><X size={12} /></button>
     </div>
   );
@@ -100,6 +100,7 @@ export default function NotesPage() {
   const [tag, setTag] = useState("all");
   const [q, setQ] = useState("");
   const [selId, setSelId] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);   // phones: list and note are separate screens
   const { data: notes, setData } = useLoad(async () => unwrap(await supabase().from("notes").select("*").neq("kind", "plan").order("updated_at", { ascending: false })) as NoteRow[], [], [] as NoteRow[]);
 
   const tags = useMemo(() => [...new Set(notes.flatMap((n) => n.tags))], [notes]);
@@ -116,16 +117,16 @@ export default function NotesPage() {
     if (!user) return;
     const r = await supabase().from("notes").insert({ user_id: user.id, title: "", kind: "note", content: { html: "" }, tags: [] }).select("*").maybeSingle();
     const row = r.data as NoteRow | null;
-    if (row) { setData((all) => [row, ...all]); setSelId(row.id); }
+    if (row) { setData((all) => [row, ...all]); setSelId(row.id); setMobileOpen(true); }
   }
   async function remove() {
     if (!sel || !confirm(t("habits.confirmDelete"))) return;
     await supabase().from("notes").delete().eq("id", sel.id);
-    setSelId(null); bump();
+    setSelId(null); setMobileOpen(false); bump();
   }
 
   const Item = ({ n }: { n: NoteRow }) => (
-    <button onClick={() => setSelId(n.id)} className={clsx("w-full rounded-2xl border p-3.5 text-left transition", sel?.id === n.id ? "border-accent/40 bg-accent/10" : "border-line bg-white/50 hover:bg-white/80")}>
+    <button onClick={() => { setSelId(n.id); setMobileOpen(true); }} className={clsx("w-full rounded-2xl border p-3.5 text-left transition", sel?.id === n.id ? "border-accent/40 bg-accent/10" : "border-line bg-white/50 hover:bg-white/80")}>
       <div className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{n.title || t("notes.untitled")}</span>{n.pinned && <Pin size={14} className="shrink-0 text-accent" />}</div>
       <div className="mt-0.5 truncate text-xs text-muted">{format(new Date(n.updated_at), "d MMM, HH:mm", { locale: df })}{n.tags.length > 0 && <span className="text-accent"> · {n.tags.map((x) => `#${x}`).join(" ")}</span>}</div>
       <div className="mt-1 line-clamp-2 text-sm text-muted">{plain(n.content?.html ?? "")}</div>
@@ -134,7 +135,7 @@ export default function NotesPage() {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <div className="glass space-y-3 self-start p-4">
+      <div className={clsx("glass space-y-3 self-start p-4", mobileOpen && "hidden lg:block")}>
         <button className="btn btn-primary w-full" onClick={create}><Plus size={16} /> {t("notes.new")}</button>
         <input className="field" value={q} placeholder={t("notes.search")} onChange={(e) => setQ(e.target.value)} />
         <div className="scroll-soft flex gap-2 overflow-x-auto pb-1">
@@ -149,7 +150,8 @@ export default function NotesPage() {
           {shown.length === 0 && <p className="px-1 text-sm text-muted">{t("notes.empty")}</p>}
         </div>
       </div>
-      <div className="glass min-w-0 p-5 sm:p-6">
+      <div className={clsx("glass min-w-0 p-5 sm:p-6", !mobileOpen && "hidden lg:block")}>
+        <button className="btn mb-3 text-sm lg:hidden" onClick={() => setMobileOpen(false)}><ArrowLeft size={15} /> {t("common.back")}</button>
         {sel ? (
           <div className="relative">
             <Editor key={sel.id} note={sel} onChange={(p) => change(sel.id, p)} />
