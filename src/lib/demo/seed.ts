@@ -276,6 +276,7 @@ export function buildSeed(): Record<string, Row[]> {
       },
     }]),
     quotes: [],
+    categories: [],
     tasks: [
       ["Підготувати макети для передачі в розробку", "doing", 3, 0, "work", 0],
       ["Написати контент-план на січень", "todo", 2, 1, "work", 0],

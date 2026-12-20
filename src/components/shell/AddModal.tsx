@@ -5,7 +5,8 @@ import { AlarmClock } from "lucide-react";
 import { Modal } from "@/components/ui";
 import { useAuth, useT, useUi } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
-import { CATEGORIES, CATEGORY_COLOR, PRIORITY_COLOR, type Category } from "@/lib/colors";
+import { ACCENTS, PRIORITY_COLOR } from "@/lib/colors";
+import { useCategories } from "@/lib/categories";
 import { iso } from "@/lib/dates";
 import type { Key } from "@/i18n/dict";
 
@@ -26,7 +27,9 @@ export function AddModal() {
   const [date, setDate] = useState(iso(new Date()));
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
-  const [category, setCategory] = useState<Category>("work");
+  const cats = useCategories();
+  const [category, setCategory] = useState<string>("work");
+  const [newCat, setNewCat] = useState<{ name: string; color: string } | null>(null);
   const [prio, setPrio] = useState<Prio>("normal");
   const [busy, setBusy] = useState(false);
 
@@ -37,6 +40,7 @@ export function AddModal() {
       setStart(addPreset.start ?? "");
       setEnd("");
       setCategory("work");
+      setNewCat(null);
       setPrio("normal");
     }
   }, [addOpen, addPreset]);
@@ -46,12 +50,13 @@ export function AddModal() {
     if (!title.trim() || !user) return;
     setBusy(true);
     const sb = supabase();
-    const color = prio === "normal" ? CATEGORY_COLOR[category] : PRIORITY_COLOR[prio];
+    const catColor = cats.find(category)?.color ?? "#52a2ff";
+    const color = prio === "normal" ? catColor : PRIORITY_COLOR[prio];
     try {
       if (start) {
         await sb.from("day_blocks").insert({
           user_id: user.id, date, start_time: start, end_time: end || null,
-          title: title.trim(), color: CATEGORY_COLOR[category], category,
+          title: title.trim(), color: catColor, category,
         });
       }
       if (prio !== "normal") {
@@ -114,13 +119,21 @@ export function AddModal() {
         <div>
           <div className="mb-1.5 text-xs text-muted">{t("add.category")}</div>
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
-              <button type="button" key={c} className="chip" data-on={category === c} onClick={() => setCategory(c)}>
-                <i className="h-2 w-2 rounded-full" style={{ background: CATEGORY_COLOR[c] }} />
-                {t(`cat.${c}` as Key)}
+            {cats.list.map((c) => (
+              <button type="button" key={c.key} className="chip" data-on={category === c.key} onClick={() => setCategory(c.key)}>
+                <i className="h-2 w-2 rounded-full" style={{ background: c.color }} />
+                {c.emoji} {c.name}
               </button>
             ))}
+            {!newCat && <button type="button" className="chip" onClick={() => setNewCat({ name: "", color: ACCENTS[0] })}>＋ {t("cat.new")}</button>}
           </div>
+          {newCat && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input className="field !w-44" autoFocus placeholder={t("cat.name")} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} />
+              {ACCENTS.map((c) => <button type="button" key={c} aria-label={c} onClick={() => setNewCat({ ...newCat, color: c })} className="h-6 w-6 rounded-full" style={{ background: c, outline: newCat.color === c ? "3px solid color-mix(in srgb, var(--accent) 30%, transparent)" : "none" }} />)}
+              <button type="button" className="btn text-sm" disabled={!newCat.name.trim()} onClick={async () => { const id = await cats.add(newCat.name, newCat.color); if (id) setCategory(id); setNewCat(null); }}>{t("common.add")}</button>
+            </div>
+          )}
         </div>
 
         <button className="btn btn-primary w-full !py-3" disabled={busy || !title.trim()}>

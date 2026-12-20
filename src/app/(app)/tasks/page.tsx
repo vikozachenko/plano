@@ -9,7 +9,8 @@ import { useAuth, useT, useUi } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
 import { unwrap, useLoad } from "@/lib/hooks";
 import { fromISO, iso } from "@/lib/dates";
-import { CATEGORY_COLOR, PRIORITY_COLOR } from "@/lib/colors";
+import { PRIORITY_COLOR } from "@/lib/colors";
+import { useCategories } from "@/lib/categories";
 import type { Project, Task } from "@/lib/types";
 import { TaskForm } from "@/features/tasks/TaskForm";
 
@@ -18,6 +19,7 @@ const PCOLOR = [PRIORITY_COLOR.normal, PRIORITY_COLOR.normal, PRIORITY_COLOR.imp
 
 export default function TasksPage() {
   const { t, df } = useT();
+  const cats = useCategories();
   const { user } = useAuth();
   const { bump } = useUi();
   const today = iso(new Date());
@@ -63,7 +65,7 @@ export default function TasksPage() {
         {(x.project_id || x.notes) && <div className="truncate text-xs text-muted">{projTitle(x.project_id)}{x.project_id && x.notes ? " · " : ""}{x.notes}</div>}
       </div>
       {x.status === "doing" && <span className="chip !px-2.5 !py-0.5 text-xs" data-on="true">{t("tasks.status.doing")}</span>}
-      {x.category && <span className="chip hidden !px-2.5 !py-0.5 text-xs sm:inline-flex" style={{ background: `${CATEGORY_COLOR[x.category]}26`, color: CATEGORY_COLOR[x.category] }}>{t(`tasks.cat.${x.category as "work"}`)}</span>}
+      {x.category && <span className="chip hidden !px-2.5 !py-0.5 text-xs sm:inline-flex" style={{ background: `${cats.find(x.category)?.color ?? "#888888"}26`, color: cats.find(x.category)?.color }}>{cats.find(x.category)?.name ?? x.category}</span>}
       {dueLabel(x) && <span className={clsx("flex items-center gap-1 text-sm", x.due_date! < today && x.status !== "done" ? "text-danger" : "text-muted")}><CalendarDays size={14} /> {dueLabel(x)}</span>}
     </div>
   );

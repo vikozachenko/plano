@@ -5,11 +5,11 @@ import { Trash2 } from "lucide-react";
 import { Modal } from "@/components/ui";
 import { useAuth, useT, useUi } from "@/providers";
 import { supabase } from "@/lib/supabase/client";
-import { CATEGORIES } from "@/lib/colors";
+import { useCategories } from "@/lib/categories";
 import type { Project, Task } from "@/lib/types";
 
 export function TaskForm({ open, onClose, task, projects }: { open: boolean; onClose: () => void; task: Task | null; projects: Project[] }) {
-  const { t } = useT(); const { user } = useAuth(); const { bump } = useUi();
+  const { t } = useT(); const { user } = useAuth(); const { bump } = useUi(); const cats = useCategories();
   const [title, setTitle] = useState(""); const [notes, setNotes] = useState(""); const [status, setStatus] = useState<Task["status"]>("todo");
   const [priority, setPriority] = useState(2); const [category, setCategory] = useState(""); const [due, setDue] = useState(""); const [proj, setProj] = useState("");
   const [err, setErr] = useState<string | null>(null);
@@ -39,7 +39,7 @@ export function TaskForm({ open, onClose, task, projects }: { open: boolean; onC
           <label className="block text-sm text-muted">{t("tasks.due")}
             <input type="date" className="field mt-1" value={due} onChange={(e) => setDue(e.target.value)} /></label>
           <label className="block text-sm text-muted">{t("projects.category")}
-            <select className="field mt-1" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">—</option>{CATEGORIES.map((c) => <option key={c} value={c}>{t(`tasks.cat.${c}`)}</option>)}</select></label>
+            <select className="field mt-1" value={category} onChange={(e) => setCategory(e.target.value)}><option value="">—</option>{cats.list.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select></label>
           <label className="block text-sm text-muted">{t("tasks.project")}
             <select className="field mt-1" value={proj} onChange={(e) => setProj(e.target.value)}><option value="">—</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
         </div>

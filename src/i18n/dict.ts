@@ -521,6 +521,15 @@ const uk = {
   "quote.mine": "Твоя",
   "checkin.hint": "Як ти сьогодні?",
 
+  "cat.new": "Нова категорія",
+  "cat.name": "Назва категорії",
+  "cat.manage": "Категорії",
+  "cat.manageSub": "Для плану дня та завдань",
+  "cat.builtin": "вбудована",
+  "block.edit": "Редагувати справу",
+  "block.drag": "Перетягни, щоб змінити час",
+  "settings.cats": "Категорії",
+
   "soon.title": "Цей розділ вже в плані",
   "soon.text": "Ми будуємо Plano по етапах. Цей екран з'явиться в одному з наступних оновлень.",
 } as const;
@@ -1047,6 +1056,15 @@ const en: Record<Key, string> = {
   "quote.webErr": "Couldn't fetch a quote from the web.",
   "quote.mine": "Yours",
   "checkin.hint": "How are you today?",
+
+  "cat.new": "New category",
+  "cat.name": "Category name",
+  "cat.manage": "Categories",
+  "cat.manageSub": "For the day plan and tasks",
+  "cat.builtin": "built-in",
+  "block.edit": "Edit item",
+  "block.drag": "Drag to change the time",
+  "settings.cats": "Categories",
 
   "soon.title": "This section is on the way",
   "soon.text": "Plano is built in stages. This screen will arrive in one of the next updates.",

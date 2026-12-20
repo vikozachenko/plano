@@ -10,6 +10,7 @@ import { uploadImage } from "@/lib/images";
 import { ACCENTS } from "@/lib/colors";
 import { GoogleSync } from "@/features/calendar/GoogleSync";
 import { googleConfigured } from "@/lib/google";
+import { useCategories } from "@/lib/categories";
 
 const USER_TABLES = [
   "day_entries", "day_blocks", "day_priorities", "habits", "habit_logs", "routines", "routine_steps", "routine_logs", "weekly_reviews", "notes", "tasks",
@@ -42,6 +43,8 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const cats = useCategories();
+  const [nc, setNc] = useState({ name: "", color: ACCENTS[0] });
 
   useEffect(() => { if (profile) setName(profile.display_name); }, [profile?.display_name]); // eslint-disable-line react-hooks/exhaustive-deps
   const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(null), 3500); };
@@ -138,6 +141,24 @@ export default function SettingsPage() {
             <Row label={t("settings.accent")}>
               <div className="flex gap-3">{ACCENTS.map((c) => <button key={c} onClick={() => setAccent(c)} aria-label={c} className={clsx("h-8 w-8 rounded-full transition", accent.toLowerCase() === c && "ring-4 ring-accent/25")} style={{ background: c }} />)}</div>
             </Row>
+          </div>
+        </Card>
+
+        <Card title={head(t("cat.manage"), t("cat.manageSub"))} icon={<Palette size={22} className="text-accent" />}>
+          <div className="space-y-2.5">
+            {cats.list.map((c) => (
+              <div key={c.key} className="flex items-center gap-3">
+                <input type="color" disabled={c.builtin} value={c.color} onChange={(e) => cats.update(c.key, { color: e.target.value })} className="h-8 w-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0 disabled:cursor-default" />
+                {c.builtin ? <span className="flex-1 font-medium">{c.name} <span className="text-xs font-normal text-muted">· {t("cat.builtin")}</span></span>
+                  : <input className="field flex-1 !py-1.5" defaultValue={c.name} onBlur={(e) => e.target.value.trim() && e.target.value !== c.name && cats.update(c.key, { name: e.target.value.trim() })} />}
+                {!c.builtin && <button className="icon-btn text-danger" onClick={() => confirm(t("habits.confirmDelete")) && cats.remove(c.key)} aria-label={t("common.delete")}>✕</button>}
+              </div>
+            ))}
+            <div className="flex items-center gap-3 border-t border-line pt-3">
+              <input type="color" value={nc.color} onChange={(e) => setNc({ ...nc, color: e.target.value })} className="h-8 w-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-0" />
+              <input className="field flex-1 !py-1.5" placeholder={t("cat.name")} value={nc.name} onChange={(e) => setNc({ ...nc, name: e.target.value })} />
+              <button className="btn text-sm" disabled={!nc.name.trim()} onClick={async () => { try { await cats.add(nc.name, nc.color); setNc({ name: "", color: nc.color }); } catch (e) { flash(e instanceof Error ? e.message : String(e)); } }}>{t("common.add")}</button>
+            </div>
           </div>
         </Card>
 
