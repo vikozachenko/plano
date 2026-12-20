@@ -277,6 +277,11 @@ export function buildSeed(): Record<string, Row[]> {
     }]),
     quotes: [],
     categories: [],
+    media_items: [
+      { id: "m-1", url: "https://www.youtube.com/watch?v=jfKfPfyJRdk", platform: "youtube", kind: "video", title: "lofi hip hop radio", author: "Lofi Girl", thumb: "https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg", collection: "Музика для фокусу", note: null, favorite: true, seen: false, created_at: new Date().toISOString() },
+      { id: "m-2", url: "https://open.spotify.com/playlist/37i9dQZF1DX8Uebhn9wzrS", platform: "spotify", kind: "audio", title: "Chill Lofi Study Beats", author: "Spotify", thumb: null, collection: "Музика для фокусу", note: null, favorite: false, seen: false, created_at: new Date().toISOString() },
+      { id: "m-3", url: "https://www.instagram.com/reel/C0aBcDeFgHi/", platform: "instagram", kind: "social", title: "Ранкова розтяжка", author: null, thumb: null, collection: "Тренування", note: "10 хвилин щоранку", favorite: false, seen: true, created_at: new Date().toISOString() },
+    ],
     workout_types: [],
     workout_presets: [],
     tasks: [

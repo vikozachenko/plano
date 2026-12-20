@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpen, CalendarDays, CheckCircle2, ClipboardList, Dumbbell, FolderKanban,
-  GraduationCap, Heart, Home, Settings, StickyNote, Target, Trophy, Gem, Flower2, type LucideIcon,
+  GraduationCap, Heart, Home, Settings, StickyNote, Target, Trophy, Gem, Flower2, PiggyBank, type LucideIcon,
 } from "lucide-react";
 import type { Key } from "@/i18n/dict";
 
@@ -15,6 +15,7 @@ export const NAV: NavItem[] = [
   { href: "/goals", key: "nav.goals", icon: Target },
   { href: "/bucket", key: "nav.bucket", icon: Gem },
   { href: "/boards", key: "nav.boards", icon: Flower2 },
+  { href: "/media", key: "nav.media", icon: PiggyBank },
   { href: "/challenges", key: "nav.challenges", icon: Trophy },
   { href: "/workouts", key: "nav.workouts", icon: Dumbbell },
   { href: "/library", key: "nav.library", icon: BookOpen },
@@ -33,6 +34,6 @@ export const GROUPS: { key: Key | null; items: string[] }[] = [
   { key: null, items: ["/"] },
   { key: "nav.g.plan", items: ["/plan", "/tasks", "/projects", "/goals", "/challenges"] },
   { key: "nav.g.daily", items: ["/habits", "/notes", "/calendar"] },
-  { key: "nav.g.me", items: ["/learning", "/library", "/workouts", "/bucket", "/boards"] },
+  { key: "nav.g.me", items: ["/learning", "/library", "/workouts", "/bucket", "/boards", "/media"] },
   { key: "nav.g.overview", items: ["/analytics", "/settings"] },
 ];

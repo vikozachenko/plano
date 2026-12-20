@@ -213,3 +213,9 @@ export type NoteRow = {
   id: string; title: string; emoji: string | null; content: { html?: string; images?: string[] } | null;
   kind: "note" | "plan" | "journal"; tags: string[]; pinned: boolean; created_at: string; updated_at: string;
 };
+
+export type MediaItem = {
+  id: string; url: string; platform: string | null; kind: "video" | "audio" | "social" | "link";
+  title: string | null; author: string | null; thumb: string | null; collection: string | null; note: string | null;
+  favorite: boolean; seen: boolean; created_at: string;
+};

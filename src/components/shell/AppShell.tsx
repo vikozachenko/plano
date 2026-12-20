@@ -9,6 +9,7 @@ import {
 import clsx from "clsx";
 import { Avatar, Modal } from "@/components/ui";
 import { AddModal } from "@/components/shell/AddModal";
+import { PlayerProvider } from "@/features/media/player";
 import { GROUPS, MOBILE_MAIN, NAV } from "@/components/shell/nav";
 import { useAuth, useFocus, useT, useTheme, useUi } from "@/providers";
 import { cap } from "@/lib/dates";
@@ -187,6 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <div className="grid min-h-screen place-items-center text-muted"><Sparkles className="animate-pulse" /></div>;
   }
   return (
+    <PlayerProvider>
     <div className="mx-auto max-w-[1680px] px-3 pb-28 pt-3 sm:px-5 lg:pb-6">
       <Header />
       <div className="mt-4 flex items-start gap-5">
@@ -196,5 +198,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <MobileNav />
       <AddModal />
     </div>
+    </PlayerProvider>
   );
 }
