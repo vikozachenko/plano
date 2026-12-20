@@ -32,7 +32,7 @@ function FocusChip() {
   const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
   const ss = String(remaining % 60).padStart(2, "0");
   return (
-    <div className="glass-strong hidden items-center gap-2 rounded-2xl py-1.5 pl-3 pr-1.5 text-sm md:flex">
+    <div className="glass-strong hidden items-center gap-2 whitespace-nowrap rounded-2xl py-1.5 pl-3 pr-1.5 text-sm md:flex">
       <span className="tabular-nums font-semibold">{mm}:{ss}</span>
       <span className="text-muted">· {t("focus.label")}</span>
       <button className="icon-btn !h-8 !w-8 !rounded-lg" onClick={toggle} aria-label={running ? "Pause" : "Start"}>

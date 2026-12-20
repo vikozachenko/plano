@@ -34,7 +34,7 @@ export function BookCover({ book, className }: { book: Pick<Book, "title" | "aut
         ? <img src={url} alt="" className="h-full w-full object-cover" />
         : (
           <div className="flex h-full flex-col justify-between p-2.5">
-            <div className="line-clamp-4 break-words text-[12.5px] font-extrabold leading-[1.15] text-ink/90">{book.title}</div>
+            <div className="line-clamp-4 [overflow-wrap:anywhere] hyphens-auto text-[12.5px] font-extrabold leading-[1.15] text-ink/90">{book.title}</div>
             <div className="truncate text-[9px] text-ink/60">{book.author}</div>
           </div>
         )}

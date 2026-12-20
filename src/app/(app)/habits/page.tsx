@@ -14,7 +14,7 @@ import { Analysis } from "@/features/habits/Analysis";
 import { Routines } from "@/features/habits/Routines";
 import { HabitForm } from "@/features/habits/HabitForm";
 import { LogValueModal } from "@/features/habits/LogValueModal";
-import { computeStats } from "@/features/habits/stats";
+import { computeStats, withEffectiveStart } from "@/features/habits/stats";
 
 export default function HabitsPage() {
   const { t } = useT();
@@ -42,6 +42,7 @@ export default function HabitsPage() {
   const habits = data.habits;
   const selected = habits.find((h) => h.id === selectedId) ?? habits[0];
   const logsOf = (id: string) => data.logs.filter((l) => l.habit_id === id);
+  const eff = (h: Habit) => withEffectiveStart(h, logsOf(h.id));
 
   async function toggleDay(h: Habit, date: string) {
     if (!user) return;
@@ -75,8 +76,8 @@ export default function HabitsPage() {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {habits.map((h) => (
             <HabitCard
-              key={h.id} habit={h} logs={logsOf(h.id)} week={week} today={today}
-              stats={computeStats(h, logsOf(h.id), today)}
+              key={h.id} habit={eff(h)} logs={logsOf(h.id)} week={week} today={today}
+              stats={computeStats(eff(h), logsOf(h.id), today)}
               selected={selected?.id === h.id}
               onSelect={() => setSelectedId(h.id)}
               onToggle={(d) => toggleDay(h, d)}
@@ -89,7 +90,7 @@ export default function HabitsPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         {selected ? (
           <Analysis
-            habit={selected} logs={logsOf(selected.id)} stats={computeStats(selected, logsOf(selected.id), today)}
+            habit={eff(selected)} logs={logsOf(selected.id)} stats={computeStats(eff(selected), logsOf(selected.id), today)}
             week={week} today={today} weekStartsOn={weekStartsOn}
             onEdit={() => setForm({ open: true, habit: selected })}
           />

@@ -2,6 +2,13 @@ import { addDays, subDays } from "date-fns";
 import { fromISO, iso, isoWeekday } from "@/lib/dates";
 import type { Habit, HabitLog } from "@/lib/types";
 
+/** Days marked as done before the habit's start_date still count, so the start moves back to the earliest done log. */
+export function withEffectiveStart(h: Habit, logs: HabitLog[]): Habit {
+  let first = h.start_date;
+  for (const l of logs) if (l.done && l.date < first) first = l.date;
+  return first === h.start_date ? h : { ...h, start_date: first };
+}
+
 export const isScheduled = (h: Habit, date: string) =>
   date >= h.start_date && h.schedule_days.includes(isoWeekday(fromISO(date)));
 

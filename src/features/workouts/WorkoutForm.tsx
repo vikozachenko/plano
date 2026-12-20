@@ -40,7 +40,7 @@ export function WorkoutForm({ workout, onDone }: { workout: Workout | null; onDo
 
   async function save() {
     if (!user) return;
-    const row = { type, date, duration_min: Number(dur) || null, calories: kcal ? Number(kcal) : null, avg_heart_rate: hr ? Number(hr) : null, status: "done" };
+    const row = { type, date, duration_min: Math.max(1, Number(dur) || 0) || null, calories: kcal ? Math.max(0, Number(kcal)) : null, avg_heart_rate: hr ? Math.max(0, Number(hr)) : null, status: "done" };
     const sb = supabase();
     let id = workout?.id;
     if (workout) {
@@ -80,9 +80,9 @@ export function WorkoutForm({ workout, onDone }: { workout: Workout | null; onDo
       </div>
       <div className="grid grid-cols-2 gap-3">
         <label className="block text-sm text-muted">{t("workouts.kcal")}
-          <input type="number" className="field mt-1" value={kcal} onChange={(e) => setKcal(e.target.value)} /></label>
+          <input type="number" min={0} className="field mt-1" value={kcal} onChange={(e) => setKcal(e.target.value)} /></label>
         <label className="block text-sm text-muted">{t("workouts.hr")}
-          <input type="number" className="field mt-1" value={hr} onChange={(e) => setHr(e.target.value)} /></label>
+          <input type="number" min={0} className="field mt-1" value={hr} onChange={(e) => setHr(e.target.value)} /></label>
       </div>
       <div>
         <div className="mb-2 text-sm font-semibold">{t("workouts.exercises")} <span className="font-normal text-muted">({t("workouts.optional")})</span></div>
@@ -112,7 +112,7 @@ export function WorkoutForm({ workout, onDone }: { workout: Workout | null; onDo
       {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
       <div className="flex items-center justify-between pt-1">
         {workout ? <button className="icon-btn text-danger" onClick={remove} aria-label={t("common.delete")}><Trash2 size={16} /></button> : <span />}
-        <button className="btn btn-primary" disabled={!Number(dur)} onClick={save}><Plus size={16} /> {workout ? t("common.save") : t("workouts.add")}</button>
+        <button className="btn btn-primary" disabled={!(Number(dur) > 0)} onClick={save}><Plus size={16} /> {workout ? t("common.save") : t("workouts.add")}</button>
       </div>
     </div>
   );

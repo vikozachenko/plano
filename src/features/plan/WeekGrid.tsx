@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import { addDays, format } from "date-fns";
 import { CalendarRange, Check, X } from "lucide-react";
 import clsx from "clsx";
@@ -21,7 +21,7 @@ export function blockColor(b: Pick<DayBlock, "color" | "category">) {
 
 export function WeekGrid({ weekStart }: { weekStart: string }) {
   const { t, df } = useT();
-  const { openAdd } = useUi();
+  const { openAdd, bump } = useUi();
   const start = fromISO(weekStart);
   const days = weekDays(start);
   const end = iso(addDays(start, 6));
@@ -50,6 +50,39 @@ export function WeekGrid({ weekStart }: { weekStart: string }) {
   async function toggle(b: DayBlock) {
     setData((l) => l.map((x) => (x.id === b.id ? { ...x, done: !x.done } : x)));
     await supabase().from("day_blocks").update({ done: !b.done }).eq("id", b.id);
+  }
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [drag, setDrag] = useState<{ id: string; date: string; start: number; end: number } | null>(null);
+  function startDrag(ev: React.PointerEvent, b: DayBlock) {
+    if (ev.button !== 0 || (ev.target as HTMLElement).closest("button")) return;
+    const box = gridRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const colW = box.width / 7;
+    const s0 = toMin(hm(b.start_time));
+    const len = (b.end_time ? toMin(hm(b.end_time)) : s0 + 60) - s0;
+    const d0 = days.findIndex((d) => iso(d) === b.date);
+    const sx = ev.clientX, sy = ev.clientY;
+    let moved = false, cur = { date: b.date, start: s0 };
+    const move = (e: PointerEvent) => {
+      if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 5) return;
+      moved = true;
+      const di = Math.min(6, Math.max(0, d0 + Math.round((e.clientX - sx) / colW)));
+      const start = Math.min(24 * 60 - len, Math.max(0, Math.round((s0 + ((e.clientY - sy) / HOUR_H) * 60) / 15) * 15));
+      cur = { date: iso(days[di]), start };
+      setDrag({ id: b.id, date: cur.date, start, end: start + len });
+    };
+    const up = async () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      setDrag(null);
+      if (!moved || (cur.date === b.date && cur.start === s0)) return;
+      const st = fromMin(cur.start), en = b.end_time ? fromMin(cur.start + len) : null;
+      setData((l) => l.map((x) => (x.id === b.id ? { ...x, date: cur.date, start_time: st, end_time: en } : x)));
+      await supabase().from("day_blocks").update({ date: cur.date, start_time: st, end_time: en }).eq("id", b.id);
+      bump();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
   }
   async function remove(b: DayBlock) {
     setData((l) => l.filter((x) => x.id !== b.id));
@@ -93,13 +126,13 @@ export function WeekGrid({ weekStart }: { weekStart: string }) {
                 </span>
               ))}
             </div>
-            <div className="relative grid flex-1 grid-cols-7">
+            <div ref={gridRef} className="relative grid flex-1 grid-cols-7">
               {hours.map((h) => (
                 <span key={h} className="pointer-events-none absolute inset-x-0 h-px bg-line" style={{ top: (h - startH) * HOUR_H }} />
               ))}
               {days.map((d) => {
                 const key = iso(d);
-                const list = blocks.filter((b) => b.date === key);
+                const list = blocks.map((b) => (drag?.id === b.id ? { ...b, date: drag.date, start_time: fromMin(drag.start), end_time: b.end_time ? fromMin(drag.end) : null } : b)).filter((b) => b.date === key);
                 return (
                   <div
                     key={key}
@@ -117,9 +150,10 @@ export function WeekGrid({ weekStart }: { weekStart: string }) {
                       return (
                         <div
                           key={b.id}
-                          onClick={(ev) => { ev.stopPropagation(); toggle(b); }}
+                          onPointerDown={(ev) => startDrag(ev, b)}
+                          onClick={(ev) => ev.stopPropagation()}
                           className={clsx(
-                            "group absolute inset-x-1 cursor-pointer overflow-hidden rounded-xl border px-2 py-1 text-[12.5px] leading-tight transition hover:z-10 hover:shadow-md",
+                            "group absolute inset-x-1 cursor-grab touch-none select-none overflow-hidden rounded-xl border px-2 py-1 text-[12.5px] leading-tight transition hover:z-10 hover:shadow-md",
                             b.done && "opacity-60",
                           )}
                           style={{
@@ -131,7 +165,11 @@ export function WeekGrid({ weekStart }: { weekStart: string }) {
                         >
                           <div className="flex items-center gap-1 font-semibold tabular-nums">
                             {hm(b.start_time)}
-                            {b.done && <Check size={12} className="text-[#2fb36a]" />}
+                            <button
+                              className={clsx("grid h-4 w-4 place-items-center rounded border", b.done ? "border-[#2fb36a] bg-[#2fb36a]/20" : "border-line")}
+                              onClick={(ev) => { ev.stopPropagation(); toggle(b); }}
+                              aria-label="done"
+                            >{b.done && <Check size={11} className="text-[#2fb36a]" />}</button>
                           </div>
                           <div className={clsx("line-clamp-3", b.done && "line-through")}>{b.title}</div>
                           <button

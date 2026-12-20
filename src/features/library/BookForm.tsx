@@ -47,14 +47,18 @@ export function BookForm({ open, onClose, book, defaultStatus }: {
   async function save() {
     if (!user || !title.trim()) return;
     const today = iso(new Date());
-    const total = pages ? Number(pages) : null;
+    const total = pages && Number(pages) > 0 ? Math.floor(Number(pages)) : null;
+    const curNum = Math.max(0, Math.floor(Number(cur) || 0));
+    const curPage = total ? Math.min(curNum, total) : curNum;
+    // reaching the last page finishes a book that was being read
+    const st = status === "reading" && total && curPage >= total ? "finished" : status;
     const row = {
-      title: title.trim(), author: author.trim() || null, status, pages: total,
-      current_page: status === "finished" && total ? total : Number(cur) || 0,
+      title: title.trim(), author: author.trim() || null, status: st, pages: total,
+      current_page: st === "finished" && total ? total : curPage,
       rating: rating ? Math.min(5, Math.max(0, Number(rating))) : null, spine_color: color, cover_url: cover,
       summary: summary.trim() || null, target_finish_on: goal || null, genre: genre.trim() || null,
-      started_on: status === "want" ? null : book?.started_on ?? today,
-      finished_on: status === "finished" ? book?.finished_on ?? today : null,
+      started_on: st === "want" ? null : book?.started_on ?? today,
+      finished_on: st === "finished" ? book?.finished_on ?? today : null,
     };
     const sb = supabase();
     const res = book ? await sb.from("books").update(row).eq("id", book.id) : await sb.from("books").insert({ ...row, user_id: user.id });
@@ -81,9 +85,9 @@ export function BookForm({ open, onClose, book, defaultStatus }: {
         </div>
         <div className="grid grid-cols-3 gap-3">
           <label className="block text-sm text-muted">{t("library.pages")}
-            <input type="number" className="field mt-1" value={pages} onChange={(e) => setPages(e.target.value)} /></label>
+            <input type="number" min={1} className="field mt-1" value={pages} onChange={(e) => setPages(e.target.value)} /></label>
           <label className="block text-sm text-muted">{t("library.current")}
-            <input type="number" className="field mt-1" value={cur} disabled={status === "want"} onChange={(e) => setCur(e.target.value)} /></label>
+            <input type="number" min={0} className="field mt-1" value={cur} disabled={status === "want"} onChange={(e) => setCur(e.target.value)} /></label>
           <label className="block text-sm text-muted">{t("library.rating")}
             <input type="number" step="0.1" min="0" max="5" className="field mt-1" value={rating} onChange={(e) => setRating(e.target.value)} /></label>
         </div>

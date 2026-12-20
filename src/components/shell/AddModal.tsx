@@ -45,9 +45,11 @@ export function AddModal() {
     }
   }, [addOpen, addPreset]);
 
+  const badRange = !!start && !!end && end <= start;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim() || !user) return;
+    if (!title.trim() || !user || badRange) return;
     setBusy(true);
     const sb = supabase();
     const catColor = cats.find(category)?.color ?? "#52a2ff";
@@ -103,6 +105,7 @@ export function AddModal() {
             <input type="time" className="field mt-1" value={end} onChange={(e) => setEnd(e.target.value)} />
           </label>
         </div>
+        {badRange && <p className="text-xs text-danger">{t("common.badRange")}</p>}
 
         <div>
           <div className="mb-1.5 text-xs text-muted">{t("add.priority")}</div>
@@ -136,7 +139,7 @@ export function AddModal() {
           )}
         </div>
 
-        <button className="btn btn-primary w-full !py-3" disabled={busy || !title.trim()}>
+        <button className="btn btn-primary w-full !py-3" disabled={busy || !title.trim() || badRange}>
           {t("common.create")}
         </button>
       </form>

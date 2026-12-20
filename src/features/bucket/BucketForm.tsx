@@ -68,7 +68,7 @@ export function BucketForm({ open, onClose, item, kind, categories, preset }: {
     }
     const row = {
       kind: k, title: title.trim(), description: desc.trim() || null, category_id, status, priority,
-      price: k === "wish" && price ? Number(price) : null, currency: "UAH", url: url.trim() || null,
+      price: k === "wish" && price ? Math.max(0, Number(price)) : null, currency: "UAH", url: url.trim() || null,
       target_date: target || null, image_url: image,
       done_at: status === "done" ? item?.done_at ?? iso(new Date()) : null,
     };
@@ -95,7 +95,7 @@ export function BucketForm({ open, onClose, item, kind, categories, preset }: {
         </div>
         <div className="grid grid-cols-[1fr_auto] gap-3">
           <input className="field" autoFocus value={title} placeholder={t("habits.name")} onChange={(e) => setTitle(e.target.value)} />
-          {k === "wish" && <input type="number" className="field !w-28" value={price} placeholder="₴" onChange={(e) => setPrice(e.target.value)} />}
+          {k === "wish" && <input type="number" min={0} className="field !w-28" value={price} placeholder="₴" onChange={(e) => setPrice(e.target.value)} />}
         </div>
         <label className="block text-sm text-muted">{t("projects.category")}
           <input className="field mt-1" list="bk-cats" value={cat} onChange={(e) => setCat(e.target.value)} />

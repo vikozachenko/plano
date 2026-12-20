@@ -23,23 +23,23 @@ function Item({ item, onPointerDown, onResize, onRotate, onDelete }: {
         <i className="absolute -top-2 left-1/2 h-3.5 w-12 -translate-x-1/2 rotate-[-3deg] bg-[#e9e2f7]/80" />
         {isImage && url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt="" draggable={false} className="aspect-[4/3] w-full object-cover" />
+          <img src={url} alt="" draggable={false} className="block h-auto w-full" />
         )}
         {item.text && <p className={isImage ? "px-1 pt-1 text-center text-[11px] text-[#3a3556]" : "text-center text-[13px] font-medium text-[#3a3556]"}>{item.text}</p>}
       </div>
       <button
         onPointerDown={(e) => e.stopPropagation()} onClick={onDelete}
-        className="keep-light absolute -right-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid"
+        className="keep-light absolute -right-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid [@media(hover:none)]:grid"
         aria-label="Delete"
       ><X size={12} /></button>
       <button
         onPointerDown={(e) => e.stopPropagation()} onClick={onRotate}
-        className="keep-light absolute -left-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid"
+        className="keep-light absolute -left-2 -top-2 hidden h-6 w-6 place-items-center rounded-full bg-white text-[#6b6788] shadow group-hover:grid [@media(hover:none)]:grid"
         aria-label="Rotate"
       ><RotateCw size={12} /></button>
       <span
         onPointerDown={onResize}
-        className="keep-light absolute -bottom-2 -right-2 hidden h-5 w-5 cursor-nwse-resize rounded-full border-2 border-white bg-violet shadow group-hover:block"
+        className="keep-light absolute -bottom-2 -right-2 hidden h-5 w-5 cursor-nwse-resize rounded-full border-2 border-white bg-violet shadow group-hover:block [@media(hover:none)]:block"
         style={{ touchAction: "none" }}
       />
     </div>
@@ -126,7 +126,7 @@ export function VisionBoard({ board, items, year, tall, title }: { board: Board 
       const x = at ? Math.min(70, Math.max(0, at.x - 12 + i * 4)) : 6 + ((i * 17 + Math.random() * 20) % 55);
       const y = at ? Math.min(65, Math.max(0, at.y - 10 + i * 4)) : 5 + ((i * 13 + Math.random() * 20) % 45);
       const rot = Math.round((Math.random() * 10 - 5) * 10) / 10;
-      await supabase().from("vision_items").insert({ user_id: user.id, board_id: boardId, x, y, rotation: rot, z_index: items.length + 1 + i, type: "image", image_url: path, text: list.length === 1 ? caption?.trim() || null : null, width: 28, height: 26 });
+      await supabase().from("vision_items").insert({ user_id: user.id, board_id: boardId, x, y, rotation: rot, z_index: Math.max(0, ...items.map((m) => m.z_index)) + 1 + i, type: "image", image_url: path, text: list.length === 1 ? caption?.trim() || null : null, width: 28, height: 26 });
     }
     bump();
   }
@@ -138,13 +138,32 @@ export function VisionBoard({ board, items, year, tall, title }: { board: Board 
     setBusy(true);
     try { await uploadFiles(fl, "", box ? { x: ((e.clientX - box.left) / box.width) * 100, y: ((e.clientY - box.top) / box.height) * 100 } : undefined); } finally { setBusy(false); }
   }
-  async function onPaste(e: React.ClipboardEvent) {
-    const fl = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
-    if (!fl.length) return;
-    e.preventDefault();
+  async function pasteFiles(data: DataTransfer | null) {
+    const fl = Array.from(data?.files ?? []).filter((f) => f.type.startsWith("image/"));
+    if (!fl.length) return false;
     setBusy(true);
     try { await uploadFiles(fl); } finally { setBusy(false); }
+    return true;
   }
+  function onPaste(e: React.ClipboardEvent) {
+    if (Array.from(e.clipboardData.files).some((f) => f.type.startsWith("image/"))) e.preventDefault();
+    void pasteFiles(e.clipboardData);
+  }
+  // Ctrl+V anywhere on the page (not inside a text field) drops the pasted picture on the board
+  const pasteRef = useRef(pasteFiles);
+  useEffect(() => { pasteRef.current = pasteFiles; });
+  useEffect(() => {
+    const h = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("input, textarea, [contenteditable=true]")) return;
+      if (area.current?.contains(el)) return; // already handled by the board's own onPaste
+      if (!Array.from(e.clipboardData?.files ?? []).some((f) => f.type.startsWith("image/"))) return;
+      e.preventDefault();
+      void pasteRef.current(e.clipboardData);
+    };
+    window.addEventListener("paste", h);
+    return () => window.removeEventListener("paste", h);
+  }, []);
 
   async function add() {
     if (!user) return;
@@ -153,7 +172,7 @@ export function VisionBoard({ board, items, year, tall, title }: { board: Board 
       const boardId = await ensureBoard();
       if (!boardId) return;
       const rot = Math.round((Math.random() * 10 - 5) * 10) / 10;
-      const base = { user_id: user.id, board_id: boardId, x: 8 + Math.random() * 50, y: 6 + Math.random() * 45, rotation: rot, z_index: items.length + 1 };
+      const base = { user_id: user.id, board_id: boardId, x: 8 + Math.random() * 50, y: 6 + Math.random() * 45, rotation: rot, z_index: Math.max(0, ...items.map((m) => m.z_index)) + 1 };
       if (modal === "image" && files.length) {
         await uploadFiles(files, text);
       } else if (modal === "text" && text.trim()) {
@@ -189,7 +208,7 @@ export function VisionBoard({ board, items, year, tall, title }: { board: Board 
     </div>
   );
   const dialog = (
-    <Modal open={modal !== null} onClose={() => setModal(null)} title={<span className="flex items-center gap-2"><Plus size={16} /> {t("goals.addWish")}</span>} width="max-w-sm">
+    <Modal open={modal !== null} onClose={() => setModal(null)} title={<span className="flex items-center gap-2"><Plus size={16} /> {modal === "text" ? t("goals.addNote") : t("goals.addPhoto")}</span>} width="max-w-sm">
       <div className="space-y-3">
         {modal === "image" && (
           <><input type="file" accept="image/*" multiple className="field !py-2" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /><p className="text-xs text-muted">{t("vision.addMany")}</p></>

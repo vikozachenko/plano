@@ -26,8 +26,9 @@ export function EventForm({ open, onClose, event, date }: { open: boolean; onClo
       setD(format(s, "yyyy-MM-dd")); setAllDay(event.all_day); setFrom(format(s, "HH:mm")); setTo(event.end_at ? format(new Date(event.end_at), "HH:mm") : format(new Date(s.getTime() + 3600_000), "HH:mm"));
     } else { setD(date); setAllDay(true); setFrom("10:00"); setTo("11:00"); }
   }, [open, event, date]);
+  const badRange = !allDay && !!from && !!to && to <= from;
   async function save() {
-    if (!user || !title.trim()) return;
+    if (!user || !title.trim() || badRange) return;
     const start = new Date(`${d}T${allDay ? "00:00" : from}:00`);
     const end = allDay ? null : new Date(`${d}T${to}:00`);
     const row = { title: title.trim(), description: desc.trim() || null, start_at: start.toISOString(), end_at: end ? end.toISOString() : null, all_day: allDay, category: cat, color, location: loc.trim() || null };
@@ -69,12 +70,13 @@ export function EventForm({ open, onClose, event, date }: { open: boolean; onClo
         <div className="flex gap-2.5">{ACCENTS.map((c) => <button key={c} type="button" aria-label={c} onClick={() => setColor(c)} className={clsx("h-7 w-7 rounded-full", color === c && "ring-4 ring-accent/25")} style={{ background: c }} />)}</div>
         <input className="field" value={loc} placeholder={t("calendar.location")} onChange={(e) => setLoc(e.target.value)} />
         <textarea className="field min-h-[56px]" value={desc} placeholder={t("habits.desc")} onChange={(e) => setDesc(e.target.value)} />
+        {badRange && <p className="text-xs text-danger">{t("common.badRange")}</p>}
         {err && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">{err}</p>}
       </div>
       <div className="mt-5 flex items-center justify-between">
         {event ? <button className="icon-btn text-danger" onClick={remove} aria-label={t("common.delete")}><Trash2 size={16} /></button> : <span />}
         <div className="flex gap-2"><button className="btn" onClick={onClose}>{t("common.cancel")}</button>
-          <button className="btn btn-primary" disabled={!title.trim()} onClick={save}>{event ? t("common.save") : t("common.add")}</button></div>
+          <button className="btn btn-primary" disabled={!title.trim() || badRange} onClick={save}>{event ? t("common.save") : t("common.add")}</button></div>
       </div>
     </Modal>
   );

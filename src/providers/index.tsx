@@ -111,6 +111,17 @@ function LocaleProvider({ children }: { children: ReactNode }) {
   const t = useCallback<LocaleCtx["t"]>(
     (key, vars) => {
       let s: string = dict[locale][key] ?? key;
+      // plural forms: "one|few|many" (uk) or "one|other" (en), chosen by vars.n
+      if (s.includes("|") && vars && typeof vars.n === "number") {
+        const forms = s.split("|");
+        const n = Math.abs(vars.n);
+        let idx = 0;
+        if (locale === "uk") {
+          const m10 = n % 10, m100 = n % 100;
+          idx = m10 === 1 && m100 !== 11 ? 0 : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 1 : 2;
+        } else idx = n === 1 ? 0 : 1;
+        s = forms[Math.min(idx, forms.length - 1)];
+      }
       if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
       return s;
     },

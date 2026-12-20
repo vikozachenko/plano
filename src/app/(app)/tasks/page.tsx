@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CalendarDays, Columns3, List, Plus } from "lucide-react";
 import { format } from "date-fns";
 import clsx from "clsx";
@@ -48,12 +48,29 @@ export default function TasksPage() {
     await supabase().from("tasks").update({ status, done_at: status === "done" ? new Date().toISOString() : null }).eq("id", x.id);
     bump();
   }
+  const adding = useRef(false);
   async function quickAdd() {
     const title = q.trim();
-    if (!user || !title) return;
-    await supabase().from("tasks").insert({ user_id: user.id, title, due_date: filter === "today" ? today : null });
-    setQ(""); bump();
+    if (!user || !title || adding.current) return;
+    adding.current = true;
+    setQ(""); // clear at once so a repeated Enter cannot create a duplicate
+    const tmpId = `tmp-${Date.now()}`;
+    const due = filter === "today" ? today : null;
+    setData((d) => ({ ...d, tasks: [{ id: tmpId, user_id: user.id, title, due_date: due, status: "todo", priority: 1, project_id: null, category: null, notes: null, created_at: new Date().toISOString() } as unknown as Task, ...d.tasks] }));
+    try {
+      const r = await supabase().from("tasks").insert({ user_id: user.id, title, due_date: due });
+      if (r.error) { setData((d) => ({ ...d, tasks: d.tasks.filter((y) => y.id !== tmpId) })); setQ(title); }
+    } finally { adding.current = false; bump(); }
   }
+  // kanban drag & drop between columns
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overCol, setOverCol] = useState<string | null>(null);
+  function dropOn(s: Task["status"]) {
+    const x = data.tasks.find((y) => y.id === dragId);
+    setDragId(null); setOverCol(null);
+    if (x && x.status !== s) void setStatus(x, s);
+  }
+  const boardMatch = (x: Task) => filter === "today" ? x.due_date === today : filter === "overdue" ? !!x.due_date && x.due_date < today : true;
   const dueLabel = (x: Task) => (x.due_date ? (x.due_date === today ? t("tasks.today") : format(fromISO(x.due_date), "d MMM", { locale: df })) : null);
 
   const Row = ({ x }: { x: Task }) => (
@@ -92,10 +109,13 @@ export default function TasksPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {(["todo", "doing", "done"] as const).map((s) => (
-            <div key={s} className="space-y-2.5 rounded-3xl bg-white/30 p-3">
-              <div className="flex items-center justify-between px-1.5 text-sm font-semibold">{t(`tasks.status.${s}`)} <span className="text-muted">{data.tasks.filter((x) => x.status === s).length}</span></div>
-              {data.tasks.filter((x) => x.status === s).sort(sortFn).slice(0, s === "done" ? 8 : 50).map((x) => (
-                <div key={x.id}>
+            <div key={s} className={clsx("space-y-2.5 rounded-3xl bg-white/30 p-3 transition-shadow", overCol === s && "ring-2 ring-accent")}
+              onDragOver={(e) => { if (dragId) { e.preventDefault(); setOverCol(s); } }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOverCol(null); }}
+              onDrop={(e) => { e.preventDefault(); dropOn(s); }}>
+              <div className="flex items-center justify-between px-1.5 text-sm font-semibold">{t(`tasks.status.${s}`)} <span className="text-muted">{data.tasks.filter((x) => x.status === s && boardMatch(x)).length}</span></div>
+              {data.tasks.filter((x) => x.status === s && boardMatch(x)).sort(sortFn).slice(0, s === "done" ? 8 : 50).map((x) => (
+                <div key={x.id} draggable onDragStart={() => setDragId(x.id)} onDragEnd={() => { setDragId(null); setOverCol(null); }} className={clsx("cursor-grab", dragId === x.id && "opacity-50")}>
                   <Row x={x} />
                   {s !== "done" && <div className="mt-1 flex justify-end"><button className="text-xs text-muted hover:text-accent" onClick={() => setStatus(x, s === "todo" ? "doing" : "done")}>{s === "todo" ? t("tasks.start") : t("tasks.finish")} →</button></div>}
                 </div>
