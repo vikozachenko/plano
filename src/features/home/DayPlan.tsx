@@ -108,7 +108,7 @@ export function DayPlan({ date, title, collapsible = false, onOpenChange }: { da
     const pending = blocks.filter((b) => !b.done);
     const next = pending.find((b) => toMin(hm(b.start_time)) >= nowMin) ?? pending[0];
     return (
-      <Card title={title ?? t("home.dayPlan")} icon={<CalendarClock size={20} className="text-violet" />}
+      <Card className="flex flex-col" title={title ?? t("home.dayPlan")} icon={<CalendarClock size={20} className="text-violet" />}
         action={<button className="icon-btn" onClick={() => setOpen(true)} aria-label={t("home.expand")}><ChevronDown size={18} /></button>}>
         <button className="block w-full text-left" onClick={() => setOpen(true)}>
           <div className="text-[15px] font-medium">{t("home.blocksCount", { n: blocks.length })}</div>
@@ -116,6 +116,17 @@ export function DayPlan({ date, title, collapsible = false, onOpenChange }: { da
             {blocks.length === 0 ? t("home.emptyDay") : next ? `${t("home.next")}: ${hm(next.start_time)} · ${next.title}` : t("home.allDone")}
           </div>
         </button>
+        {pending.length > 0 && (
+          <ul className="mt-4 space-y-2.5">
+            {(pending.some((b) => toMin(hm(b.start_time)) >= nowMin) ? pending.filter((b) => toMin(hm(b.start_time)) >= nowMin) : pending).slice(0, 5).map((b) => (
+              <li key={b.id} className="flex items-center gap-3 text-[15px]">
+                <i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: b.color ?? cats.find(b.category)?.color ?? "#52a2ff" }} />
+                <span className="w-12 shrink-0 tabular-nums text-muted">{hm(b.start_time)}</span>
+                <span className="truncate">{b.title}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
     );
   }

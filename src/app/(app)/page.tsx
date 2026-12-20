@@ -32,12 +32,12 @@ export default function HomePage() {
   const [planOpen, setPlanOpen] = useState(false);
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
-        <div className={clsx(planOpen && "xl:col-span-3")}><DayPlan date={date} collapsible onOpenChange={setPlanOpen} /></div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3 xl:auto-rows-[minmax(330px,auto)] [&>*]:min-w-0">
+        <div className={clsx("flex [&>*]:w-full", planOpen && "xl:col-span-3")}><DayPlan date={date} collapsible onOpenChange={setPlanOpen} /></div>
         <Priorities date={date} />
         <HabitsToday date={date} />
       </div>
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-3 xl:auto-rows-[minmax(330px,auto)] [&>*]:min-w-0">
         <CheckIn date={date} />
         <WheelMini />
         <WeekStats weekStart={iso(weekStartOf(now, profile?.week_starts_on ?? 1))} />

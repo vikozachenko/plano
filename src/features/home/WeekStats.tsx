@@ -18,7 +18,7 @@ export function WeekStats({ weekStart }: { weekStart: string }) {
   const delta = data.delta;
 
   return (
-    <Card title={t("home.weekStats")} icon={<BarChart3 size={20} className="text-accent" />}>
+    <Card className="flex flex-col" title={t("home.weekStats")} icon={<BarChart3 size={20} className="text-accent" />}>
       {delta != null && (
         <div className="-mt-2 mb-2 text-sm">
           <span className={delta >= 0 ? "font-semibold text-[#2fb36a]" : "font-semibold text-danger"}>
@@ -27,7 +27,7 @@ export function WeekStats({ weekStart }: { weekStart: string }) {
           <span className="text-muted">{t("home.productivity")}</span>
         </div>
       )}
-      <div className="h-[170px]">
+      <div className="min-h-[190px] flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chart} margin={{ top: 12, right: 12, left: 12, bottom: 0 }}>
             <defs>

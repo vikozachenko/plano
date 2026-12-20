@@ -62,8 +62,8 @@ export function CheckIn({ date }: { date: string }) {
   }
 
   return (
-    <Card title={t("home.checkin")} icon={<span className="text-xl leading-none">🌙</span>}>
-      <div className="space-y-4">
+    <Card className="flex flex-col" title={t("home.checkin")} icon={<span className="text-xl leading-none">🌙</span>}>
+      <div className="flex flex-1 flex-col justify-around gap-4">
         {SLIDERS.map(({ field, label, dot }) => (
           <div key={field} className="grid grid-cols-[110px_1fr_44px] items-center gap-3 text-[15px] sm:grid-cols-[120px_1fr_48px]">
             <span className="flex items-center gap-2">

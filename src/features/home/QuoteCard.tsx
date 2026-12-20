@@ -42,6 +42,16 @@ const BUILT_IN: Record<"uk" | "en", [string, string | null][]> = {
     ["Дозволь собі рости у власному темпі.", null],
     ["Те, що ти читаєш і вчиш сьогодні, стає тобою завтра.", null],
     ["Рухайся вперед, навіть якщо кроки маленькі.", null],
+    ["Ти не зобов'язана встигати все за один день. Достатньо зробити одну важливу річ уважно, а решта почекає до завтра.", null],
+    ["Іноді найсміливіше, що можна зробити, — це зупинитися, видихнути й обрати те, що справді твоє, а не те, чого від тебе чекають.", null],
+    ["Мотивація приходить і йде, а система залишається. Збудуй собі такий день, у якому гарні справи відбуваються майже самі.", null],
+    ["Не порівнюй свій початок із чужою серединою. У кожного свій темп, і твій — абсолютно нормальний.", null],
+    ["Коли здається, що нічого не виходить, згадай: ріст майже завжди відбувається тихо, під землею, задовго до першого паростка.", null],
+    ["Найкраща інвестиція — у себе: у здоров'я, знання, стосунки й спокій. Вона єдина, яка точно повертається.", null],
+    ["Велика мрія не лякає, якщо розрізати її на маленькі кроки. Сьогодні потрібен лише один.", null],
+    ["Будь добрішою до себе, ніж звикла. Ти йдеш непростим шляхом, і кожен твій крок уже чогось вартий.", null],
+    ["Рік складається з окремих днів. Зроби цей день таким, щоб через рік ти була вдячна самій собі за нього.", null],
+    ["Не чекай ідеального моменту. Він майже ніколи не настає, зате момент «достатньо добрий» — просто зараз.", null],
   ],
   en: [
     ["Every day is a blank page. Write something you'll be proud of.", null],
@@ -64,22 +74,42 @@ const BUILT_IN: Record<"uk" | "en", [string, string | null][]> = {
     ["Protect your energy: it's your most valuable resource.", null],
     ["You're doing more than you think.", null],
     ["Let yourself grow at your own pace.", null],
+    ["You don't have to catch up with everything in one day. Do one important thing with care and let the rest wait until tomorrow.", null],
+    ["Sometimes the bravest thing is to stop, breathe, and choose what is truly yours instead of what others expect of you.", null],
+    ["Motivation comes and goes, but a system stays. Build a day in which good things happen almost on their own.", null],
+    ["Don't compare your beginning to someone else's middle. Everyone has their own pace, and yours is perfectly fine.", null],
+    ["When it feels like nothing is working, remember that growth is mostly quiet and underground long before the first sprout appears.", null],
+    ["The best investment is in yourself: health, knowledge, relationships and peace. It is the one that always pays back.", null],
+    ["A big dream stops being scary once you cut it into small steps. Today you only need one.", null],
+    ["Be kinder to yourself than you are used to. You are walking a hard road, and every step of it already counts.", null],
+    ["A year is made of single days. Make this one a day that future-you will thank you for.", null],
+    ["Don't wait for the perfect moment. It almost never comes, but the moment that is good enough is right now.", null],
   ],
 };
 
+const EMOJIS = ["🌸", "🌿", "✨", "🌙", "☀️", "🦋", "🌊", "🔥", "💫", "🍀", "🌈", "📚", "🎯", "🌻", "🕊️", "💪", "🧘‍♀️", "🍓", "🪴", "🌟", "🫶", "🌷", "🏔️", "☕", "🐝", "🍋", "🎧", "🌅"];
+const BGS = [
+  "radial-gradient(circle at 30% 25%, #ffe1ec, transparent 60%), radial-gradient(circle at 75% 80%, #d9ccff, transparent 60%), linear-gradient(135deg, #ffd9a8, #ffb6c9)",
+  "radial-gradient(circle at 25% 20%, #d9f7ff, transparent 60%), radial-gradient(circle at 80% 85%, #e0d4ff, transparent 60%), linear-gradient(135deg, #b9e6ff, #c9b8ff)",
+  "radial-gradient(circle at 30% 25%, #fff3c4, transparent 60%), radial-gradient(circle at 75% 80%, #ffd0d0, transparent 60%), linear-gradient(135deg, #ffe3a3, #ffb199)",
+  "radial-gradient(circle at 25% 25%, #e2ffe9, transparent 60%), radial-gradient(circle at 80% 80%, #cdeeff, transparent 60%), linear-gradient(135deg, #c6f1d0, #a9dcf5)",
+  "radial-gradient(circle at 30% 20%, #ffd6f0, transparent 60%), radial-gradient(circle at 80% 85%, #ffe6c7, transparent 60%), linear-gradient(135deg, #f7b6e0, #ffcfa6)",
+];
+const hash = (str: string) => { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; };
+
 type Item = { id?: string; text: string; author: string | null; image: string | null; mine?: boolean };
 
-function Pic({ src, big }: { src: string | null; big?: boolean }) {
+function Pic({ src, big, seed = "" }: { src: string | null; big?: boolean; seed?: string }) {
   const url = useImageUrl(src);
-  const size = big ? "h-[132px] w-[132px]" : "h-[104px] w-[104px]";
+  const size = big ? "h-[150px] w-[150px]" : "h-[104px] w-[104px]";
+  const h = hash(seed || "x");
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt="" className={`${size} shrink-0 rounded-2xl object-cover shadow-sm`} />;
   }
   return (
-    <div className={`${size} grid shrink-0 place-items-center rounded-2xl text-4xl`}
-      style={{ background: "radial-gradient(circle at 30% 25%, #ffe1ec, transparent 60%), radial-gradient(circle at 75% 80%, #d9ccff, transparent 60%), linear-gradient(135deg, #ffd9a8, #ffb6c9)" }}>
-      🌸
+    <div className={`${size} grid shrink-0 place-items-center rounded-2xl ${big ? "text-6xl" : "text-4xl"}`} style={{ background: BGS[(h >> 3) % BGS.length] }}>
+      {EMOJIS[h % EMOJIS.length]}
     </div>
   );
 }
@@ -136,11 +166,11 @@ export function QuoteCard() {
         <button className="icon-btn" onClick={() => { setWeb(null); setOffset((o) => o + 1); }} aria-label={t("quote.shuffle")} title={t("quote.shuffle")}><Dices size={17} /></button>
         <button className="icon-btn" onClick={() => setOpen(true)} aria-label={t("quote.add")} title={t("quote.add")}><Plus size={17} /></button>
       </div>}>
-      <div className="flex flex-col items-center gap-4 sm:flex-row">
-        <Pic src={q.image} big />
-        <blockquote className="flex-1 text-[17px] font-medium italic leading-snug">
+      <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
+        <Pic key={q.text} src={q.image} big seed={q.text} />
+        <blockquote className={`flex-1 font-bold leading-snug tracking-tight ${q.text.length > 120 ? "text-xl sm:text-2xl" : "text-2xl sm:text-[30px]"}`}>
           “{q.text}”
-          {q.author && <footer className="mt-1.5 text-sm not-italic text-muted">— {q.author}</footer>}
+          {q.author && <footer className="mt-2.5 text-base font-medium text-muted">— {q.author}</footer>}
           {web && <button className="btn mt-3 text-sm not-italic" onClick={() => add({ text: web.text, author: web.author, image: null })}>{t("quote.webSave")}</button>}
         </blockquote>
       </div>
@@ -152,7 +182,7 @@ export function QuoteCard() {
           <div className="flex flex-wrap items-center gap-3">
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
             <button className="btn" disabled={busy} onClick={() => fileRef.current?.click()}><ImagePlus size={16} /> {t("quote.image")}</button>
-            {img && <><Pic src={img} /><button className="text-sm text-danger hover:underline" onClick={() => setImg(null)}>{t("quote.remove")}</button></>}
+            {img && <><Pic src={img} seed={text} /><button className="text-sm text-danger hover:underline" onClick={() => setImg(null)}>{t("quote.remove")}</button></>}
           </div>
           <div className="flex flex-wrap justify-between gap-2">
             <button className="btn" onClick={() => { fetchWeb(); setOpen(false); }}><Globe size={16} /> {t("quote.web")}</button>
@@ -164,7 +194,7 @@ export function QuoteCard() {
           {mine.length === 0 && <p className="text-sm text-muted">{t("quote.none")}</p>}
           {mine.map((m) => (
             <div key={m.id} className="glass flex items-center gap-3 rounded-2xl p-2.5">
-              <Pic src={m.image_url ?? null} />
+              <Pic src={m.image_url ?? null} seed={m.text} />
               <div className="min-w-0 flex-1 text-sm"><div className="line-clamp-3 italic">“{m.text}”</div>{m.author && <div className="mt-0.5 text-xs text-muted">— {m.author}</div>}</div>
               <button className="icon-btn text-danger" onClick={() => remove(m.id)} aria-label={t("common.delete")}><Trash2 size={15} /></button>
             </div>
