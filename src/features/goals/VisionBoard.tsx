@@ -19,7 +19,7 @@ function Item({ item, onPointerDown, onDelete }: {
       className="group absolute cursor-grab touch-none select-none active:cursor-grabbing"
       style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.width}%`, transform: `rotate(${item.rotation}deg)`, zIndex: item.z_index }}
     >
-      <div className={isImage ? "bg-white p-1.5 pb-1 shadow-[0_8px_22px_-8px_rgba(40,30,80,.45)]" : "bg-white/90 px-3 py-2.5 shadow-[0_8px_22px_-8px_rgba(40,30,80,.4)]"}>
+      <div className={isImage ? "bg-white p-1.5 pb-1 shadow-[0_8px_22px_-8px_rgba(40,30,80,.45)]" : "keep-light bg-white/90 px-3 py-2.5 shadow-[0_8px_22px_-8px_rgba(40,30,80,.4)]"}>
         <i className="absolute -top-2 left-1/2 h-3.5 w-12 -translate-x-1/2 rotate-[-3deg] bg-[#e9e2f7]/80" />
         {isImage && url && (
           // eslint-disable-next-line @next/next/no-img-element

@@ -129,7 +129,7 @@ export default function SettingsPage() {
               <div className="grid grid-cols-2 gap-3">
                 {([["light", Sun, "settings.light"], ["dark", Moon, "settings.dark"]] as const).map(([m, Icon, label]) => (
                   <button key={m} onClick={() => setMode(m)} className={clsx("flex items-center justify-between rounded-2xl border p-4 text-left font-medium transition",
-                    resolved === m ? "border-accent ring-4 ring-accent/15" : "border-line", m === "dark" ? "bg-[#161430] text-white" : "bg-white/80 text-[#1d1d35]")}>
+                    resolved === m ? "border-accent ring-4 ring-accent/15" : "border-line", m === "dark" ? "bg-[#161430] text-white" : "keep-light bg-white/80 text-[#1d1d35]")}>
                     <span className="flex items-center gap-2"><Icon size={17} />{t(label)}</span>{resolved === m && <Check size={17} />}
                   </button>
                 ))}

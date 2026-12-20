@@ -325,3 +325,8 @@ body::before {
 .pop {
   animation: pop 0.18s ease-out;
 }
+
+/* Dark theme: translucent-white surfaces become glass instead of staying light */
+[data-theme="dark"] [class*="bg-white/"]:not(.keep-light) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}

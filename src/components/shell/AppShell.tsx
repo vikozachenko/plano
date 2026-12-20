@@ -33,7 +33,7 @@ function FocusChip() {
   return (
     <div className="glass-strong hidden items-center gap-2 rounded-2xl py-1.5 pl-3 pr-1.5 text-sm md:flex">
       <span className="tabular-nums font-semibold">{mm}:{ss}</span>
-      <span className="text-muted">· Фокус</span>
+      <span className="text-muted">· {t("focus.label")}</span>
       <button className="icon-btn !h-8 !w-8 !rounded-lg" onClick={toggle} aria-label={running ? "Pause" : "Start"}>
         {running ? <Pause size={14} /> : <Play size={14} />}
       </button>

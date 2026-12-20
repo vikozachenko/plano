@@ -491,6 +491,7 @@ const uk = {
   "gcal.cancelled": "Вікно Google закрито.",
   "gcal.error": "Помилка",
 
+  "focus.label": "Фокус",
   "soon.title": "Цей розділ вже в плані",
   "soon.text": "Ми будуємо Plano по етапах. Цей екран з'явиться в одному з наступних оновлень.",
 } as const;
@@ -988,6 +989,7 @@ const en: Record<Key, string> = {
   "gcal.cancelled": "Google window was closed.",
   "gcal.error": "Error",
 
+  "focus.label": "Focus",
   "soon.title": "This section is on the way",
   "soon.text": "Plano is built in stages. This screen will arrive in one of the next updates.",
 };
