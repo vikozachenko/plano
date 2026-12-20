@@ -32,8 +32,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isAuthPage = path.startsWith("/login");
   const isAuthApi = path.startsWith("/auth");
+  // Public pages Google requires for the OAuth consent screen.
+  const isPublicPage = path === "/privacy" || path === "/terms";
 
-  if (!user && !isAuthPage && !isAuthApi) {
+  if (!user && !isAuthPage && !isAuthApi && !isPublicPage) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
